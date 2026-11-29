@@ -5,13 +5,13 @@
    - demo: (opcional) o sistema funcionando. Sem demo, o botão "Ver funcionando" não aparece.
    - ramo: o grupo do filtro lá em cima.
    - embreve: true = aparece com o selo "Em breve".
-   - videos: lista de vídeos { titulo, arquivo (na pasta videos), min (duração) }.
+   - videos: lista de vídeos { titulo, arquivo (em pé, na pasta videos), deitado (opcional: versão para computador), soDeitado (true se o vídeo já é deitado), min (duração) }.
    - mensagem: texto que vai junto quando você envia pelo WhatsApp.
    PLANOS_INTERNOS: páginas só suas (estratégia, custos). Ficam no Claude e só abrem com o seu login. */
 window.RMD_ENDERECO = "https://rmd-vendas.github.io/";   // endereço do Vendas RMD na internet (para os links de vídeo e páginas novas)
 
 window.RMD_VIDEOS_GERAIS = [
-  { titulo: "RMD Tecnologia: todos os sistemas", arquivo: "rmd_tecnologia.mp4", min: "2:21",
+  { titulo: "RMD Tecnologia: todos os sistemas", arquivo: "rmd_tecnologia.mp4", deitado: "rmd_tecnologia_deitado.mp4", min: "2:21",
     mensagem: "Conheça a RMD Tecnologia: sistemas e aplicativos para vários ramos." }
 ];
 
@@ -24,10 +24,10 @@ window.RMD_SISTEMAS = [
     cor: "#f2552c", sigla: "PS",
     mensagem: "Conheça o Pede Sul: app de delivery dos restaurantes da Zona Sul, sem comissão por pedido.",
     videos: [
-      { titulo: "Propaganda Pede Sul 2027", arquivo: "pedesul_propaganda_2027.mp4", min: "1:25" },
-      { titulo: "Filme: o comércio no Pede Sul", arquivo: "pedesul_filme_comercio.mp4", min: "1:47" },
-      { titulo: "Para donos de loja", arquivo: "pedesul_donos_de_loja.mp4", min: "0:53" },
-      { titulo: "Para os clientes", arquivo: "pedesul_clientes.mp4", min: "0:32" }
+      { titulo: "Propaganda Pede Sul 2027", arquivo: "pedesul_propaganda_2027.mp4", deitado: "pedesul_propaganda_2027_deitado.mp4", min: "1:25" },
+      { titulo: "Filme: o comércio no Pede Sul", arquivo: "pedesul_filme_comercio.mp4", deitado: "pedesul_filme_comercio_deitado.mp4", min: "1:47" },
+      { titulo: "Para donos de loja", arquivo: "pedesul_donos_de_loja.mp4", soDeitado: true, min: "0:53" },
+      { titulo: "Para os clientes", arquivo: "pedesul_clientes.mp4", deitado: "pedesul_clientes_deitado.mp4", min: "0:32" }
     ]
   },
   {
@@ -38,7 +38,7 @@ window.RMD_SISTEMAS = [
     cor: "#0e7c86", sigla: "DP",
     mensagem: "Conheça o Delivery Próprio da RMD: um app de delivery com o nome do seu restaurante, sem comissão.",
     videos: [
-      { titulo: "Exemplo: Aterrisse Delivery", arquivo: "delivery_proprio_aterrisse.mp4", min: "1:20" }
+      { titulo: "Exemplo: Aterrisse Delivery", arquivo: "delivery_proprio_aterrisse.mp4", soDeitado: true, min: "1:20" }
     ]
   },
   {
@@ -49,7 +49,7 @@ window.RMD_SISTEMAS = [
     cor: "#2563a8", sigla: "NT",
     mensagem: "Conheça o NeuroTrilha: avaliação cognitiva no tablet que se adapta a cada criança. Teste grátis por 14 dias.",
     videos: [
-      { titulo: "NeuroTrilha: divulgação", arquivo: "neurotrilha.mp4", min: "2:15" }
+      { titulo: "NeuroTrilha: divulgação", arquivo: "neurotrilha.mp4", deitado: "neurotrilha_deitado.mp4", min: "2:15" }
     ]
   },
   {
@@ -59,7 +59,7 @@ window.RMD_SISTEMAS = [
     cor: "#6d28d9", sigla: "PF",
     mensagem: "Conheça o RMD PontoFace: controle de presença pelo celular do funcionário, com rosto e localização.",
     videos: [
-      { titulo: "PontoFace: divulgação", arquivo: "pontoface.mp4", min: "1:55" }
+      { titulo: "PontoFace: divulgação", arquivo: "pontoface.mp4", deitado: "pontoface_deitado.mp4", min: "1:55" }
     ]
   },
   {
@@ -77,10 +77,10 @@ window.RMD_SISTEMAS = [
     cor: "#0f8fb3", sigla: "AL",
     mensagem: "Conheça o RMD AudioLab: treinamento de som, voz e regência, com treino em casa pelo celular.",
     videos: [
-      { titulo: "AudioLab: apresentação", arquivo: "audiolab_apresentacao.mp4", min: "4:00" },
-      { titulo: "Conhecendo o Som: para pastores", arquivo: "conhecendo_o_som_pastores.mp4", min: "1:26" },
-      { titulo: "Conhecendo o Som: para levitas", arquivo: "conhecendo_o_som_levitas.mp4", min: "1:43" },
-      { titulo: "Treino em casa (para alunos)", arquivo: "audiolab_treino_em_casa.mp4", min: "6:25" }
+      { titulo: "AudioLab: apresentação", arquivo: "audiolab_apresentacao.mp4", deitado: "audiolab_apresentacao_deitado.mp4", min: "4:00" },
+      { titulo: "Conhecendo o Som: para pastores", arquivo: "conhecendo_o_som_pastores.mp4", deitado: "conhecendo_o_som_pastores_deitado.mp4", min: "1:26" },
+      { titulo: "Conhecendo o Som: para levitas", arquivo: "conhecendo_o_som_levitas.mp4", deitado: "conhecendo_o_som_levitas_deitado.mp4", min: "1:43" },
+      { titulo: "Treino em casa (para alunos)", arquivo: "audiolab_treino_em_casa.mp4", deitado: "audiolab_treino_em_casa_deitado.mp4", min: "6:25" }
     ]
   },
   {

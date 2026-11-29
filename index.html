@@ -100,6 +100,11 @@ main section { min-width: 0; }
 .vid .bts button { min-height: 38px; padding: 6px 12px; font-size: 14px; }
 .gerais { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); margin-top: 14px; }
 .gerais .vid { background: var(--sup); }
+.formato { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); border: 1px solid var(--linha); border-radius: 12px; padding: 4px; }
+.formato button { min-height: 40px; padding: 6px 8px; font-size: 14px; border: 0; background: transparent; }
+.formato button[aria-pressed="true"] { background: var(--sup); box-shadow: 0 1px 4px rgba(0,0,0,.18); color: var(--tx); }
+#secGerais .formato { max-width: 420px; margin-top: 12px; background: var(--sup); }
+#secGerais .formato button[aria-pressed="true"] { background: var(--bg); }
 .player { position: fixed; inset: 0; z-index: 40; background: #000; display: grid; grid-template-rows: auto 1fr; }
 .player .topo-a { display: flex; gap: 8px; align-items: center; padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 8px; color: #fff; }
 .player .topo-a b { flex: 1; font-family: var(--f-titulo); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -120,6 +125,7 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   <section id="secGerais">
     <h2>Vídeo da RMD</h2>
     <p class="sub">Para apresentar a empresa toda. Os vídeos de cada sistema ficam no cartão dele.</p>
+    <div class="formato" data-formato hidden></div>
     <div class="gerais" id="gerais"></div>
   </section>
 
@@ -182,6 +188,7 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
 
 <div class="fundo" id="janVideos" hidden><div class="janela" role="dialog" aria-modal="true" aria-labelledby="vidTitulo">
   <h3 id="vidTitulo">Vídeos</h3>
+  <div class="formato" data-formato hidden></div>
   <div class="vids" id="vidLista"></div>
   <p class="sub" style="margin:0;font-size:13px" id="vidDica"></p>
   <div class="msg-ok" id="vidMsg" role="status"></div>
@@ -270,14 +277,32 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   });
 
   // ===== vídeos =====
+  // formato: "pe" (celular) ou "deitado" (computador/TV). Começa pelo formato da tela; vale para Assistir e Enviar.
+  var formato = (window.innerWidth > window.innerHeight && window.innerWidth >= 900) ? "deitado" : "pe";
+  function arquivoDe(v) { return formato === "deitado" && v.deitado ? v.deitado : v.arquivo; }
   function itemVideo(v, nomeSistema) {
-    return { nome: v.titulo, arquivo: v.arquivo, min: v.min, url: BASE + "videos/" + v.arquivo,
+    return { nome: v.titulo, arquivo: v.arquivo, deitado: v.deitado || "", soDeitado: !!v.soDeitado, min: v.min,
       mensagem: v.mensagem || ("Veja o vídeo " + v.titulo + (nomeSistema && v.titulo.indexOf(nomeSistema.replace(/^RMD /, "")) < 0 ? " (" + nomeSistema + ")" : "") + ".") };
   }
+  function comLink(v) { var a = arquivoDe(v); return { nome: v.nome, mensagem: v.mensagem, arquivo: a, url: BASE + "videos/" + a }; }
   function htmlVideo(v, i) {
-    return '<div class="vid" data-i="' + i + '"><button type="button" class="capa" data-v="assistir" aria-label="Assistir ' + esc(v.nome) + '"><img src="videos/capas/' + esc(v.arquivo.replace(/\.mp4$/, ".jpg")) + '" alt="" loading="lazy"></button>' +
-      '<div><b>' + esc(v.nome) + '</b><small>' + esc(v.min || "") + '</small><div class="bts"><button type="button" data-v="assistir">Assistir</button><button type="button" class="forte" data-v="enviar">Enviar</button></div></div></div>';
+    var capa = arquivoDe(v).replace(/\.mp4$/, ".jpg");
+    var tipo = v.soDeitado ? " · deitado" : v.deitado ? (formato === "deitado" ? " · deitado" : " · em pé") : (formato === "deitado" ? " · só em pé" : "");
+    return '<div class="vid" data-i="' + i + '"><button type="button" class="capa" data-v="assistir" aria-label="Assistir ' + esc(v.nome) + '"><img src="videos/capas/' + esc(capa) + '" alt="" loading="lazy"></button>' +
+      '<div><b>' + esc(v.nome) + '</b><small>' + esc((v.min || "") + tipo) + '</small><div class="bts"><button type="button" data-v="assistir">Assistir</button><button type="button" class="forte" data-v="enviar">Enviar</button></div></div></div>';
   }
+  function desenharFormato() {
+    var tem = G.some(function (v) { return v.deitado; }) || S.some(function (s) { return (s.videos || []).some(function (v) { return v.deitado; }); });
+    document.querySelectorAll("[data-formato]").forEach(function (el) {
+      el.hidden = !tem;
+      el.innerHTML = '<button type="button" data-f="pe" aria-pressed="' + (formato === "pe") + '">📱 Em pé (celular)</button><button type="button" data-f="deitado" aria-pressed="' + (formato === "deitado") + '">🖥️ Deitado (computador)</button>';
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-formato] [data-f]"); if (!b) return;
+    formato = b.dataset.f; desenharFormato(); desenharGerais();
+    if (!$("janVideos").hidden) $("vidLista").innerHTML = listaVid.map(htmlVideo).join("");
+  });
   var listaVid = [], vidAtual = null;
   var podeArquivo = !!(navigator.canShare && window.File && (function () { try { return navigator.canShare({ files: [new File([""], "x.mp4", { type: "video/mp4" })] }); } catch (e) { return false; } })());
   function abrirVideos(s) {
@@ -288,7 +313,8 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
     $("vidMsg").textContent = "";
     $("janVideos").hidden = false;
   }
-  $("gerais").innerHTML = G.map(function (v, i) { return htmlVideo(itemVideo(v, ""), i); }).join("");
+  function desenharGerais() { $("gerais").innerHTML = G.map(function (v, i) { return htmlVideo(itemVideo(v, ""), i); }).join(""); }
+  desenharFormato(); desenharGerais();
   $("secGerais").hidden = G.length === 0;
   function cliqueVideo(lista, ev, msgEl) {
     var b = ev.target.closest("[data-v]"); if (!b) return;
@@ -300,7 +326,7 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   $("vidFechar").addEventListener("click", function () { $("janVideos").hidden = true; });
 
   function assistir(v) {
-    vidAtual = v; $("plTitulo").textContent = v.nome; $("plVideo").src = "videos/" + v.arquivo;
+    vidAtual = v; $("plTitulo").textContent = v.nome; $("plVideo").src = "videos/" + arquivoDe(v);
     $("player").hidden = false; document.body.style.overflow = "hidden";
     var p = $("plVideo").play(); if (p && p.catch) p.catch(function () {});
   }
@@ -312,7 +338,8 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   $("plEnviar").addEventListener("click", function () { if (vidAtual) enviarVideo(vidAtual, null); });
 
   // No celular: manda o arquivo do vídeo (chega como vídeo no WhatsApp). Senão: manda o link.
-  function enviarVideo(v, msgEl) {
+  function enviarVideo(item, msgEl) {
+    var v = comLink(item);
     function aviso(t) { if (msgEl) msgEl.textContent = t; }
     if (!podeArquivo) { abrirEnvio([v]); return; }
     aviso("Preparando o vídeo…");
