@@ -54,7 +54,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "pontoface", nome: "RMD PontoFace", para: "Empresas", ramo: "Empresas",
-    frase: "Controle de presença pelo celular do funcionário, com rosto e localização, e painel da empresa na internet.",
+    frase: "Controle de presença pelo celular do funcionário, com rosto e localização. A partir de R$ 59,90 por mês.",
     url: "https://rmd-vendas.github.io/p/pontoface.html", pagina: "p/pontoface.html",
     cor: "#6d28d9", sigla: "PF",
     mensagem: "Conheça o RMD PontoFace: controle de presença pelo celular do funcionário, com rosto e localização.",
@@ -64,7 +64,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "atendimento", nome: "RMD Atendimento", para: "Empresas que atendem por mensagem", ramo: "Empresas",
-    frase: "Conversas com clientes, robô de respostas, orçamentos e agenda num lugar só.",
+    frase: "Conversas com clientes, robô de respostas, orçamentos e agenda num lugar só. A partir de R$ 79,90 por mês.",
     url: "https://rmd-vendas.github.io/p/atendimento.html", pagina: "p/atendimento.html",
     cor: "#0b7a5a", sigla: "AT",
     mensagem: "Conheça o RMD Atendimento: conversas, orçamentos e agenda da sua empresa num lugar só.",
@@ -72,7 +72,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "audiolab", nome: "RMD AudioLab", para: "Igrejas, escolas de música e professores", ramo: "Música e igrejas",
-    frase: "Treinamento de operadores de som, cantores e regentes, com treino em casa, notas e certificado.",
+    frase: "Treinamento de som, voz e regência, com treino em casa e certificado. A partir de R$ 99,90 por mês.",
     url: "https://rmd-vendas.github.io/p/audiolab.html", pagina: "p/audiolab.html",
     cor: "#0f8fb3", sigla: "AL",
     mensagem: "Conheça o RMD AudioLab: treinamento de som, voz e regência, com treino em casa pelo celular.",
@@ -85,7 +85,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "church", nome: "RMD Church", para: "Igrejas", ramo: "Música e igrejas",
-    frase: "Membros, presença nos cultos e mensagens pelo WhatsApp da própria igreja.",
+    frase: "Membros, presença nos cultos e mensagens pelo WhatsApp da própria igreja. A partir de R$ 49,90 por mês.",
     url: "https://rmd-vendas.github.io/p/church.html", pagina: "p/church.html",
     cor: "#7a3b8f", sigla: "CH",
     mensagem: "Conheça o RMD Church: gestão da igreja e comunicação com os membros.",
@@ -93,7 +93,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "obra360", nome: "Obra 360", para: "Obras e reformas", ramo: "Obras e casa",
-    frase: "Orçamentos, obras, diário com fotos, materiais, equipe e financeiro no celular, com área do cliente.",
+    frase: "Orçamentos, obras, diário com fotos, materiais, equipe e financeiro no celular. A partir de R$ 59,90 por mês.",
     url: "https://rmd-vendas.github.io/p/obra360.html", pagina: "p/obra360.html",
     cor: "#c2660c", sigla: "O3",
     mensagem: "Conheça o Obra 360: gestão de obras e reformas no celular.",
@@ -101,7 +101,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "automacao", nome: "RMD Automação", para: "Casas e escritórios", ramo: "Obras e casa",
-    frase: "Os aparelhos da casa num painel só, no celular, no tablet ou no computador.",
+    frase: "Os aparelhos da casa num painel só, no celular, no tablet ou no computador. Pacotes a partir de R$ 1.490.",
     url: "https://rmd-vendas.github.io/p/automacao.html", pagina: "p/automacao.html",
     cor: "#1d6fd8", sigla: "AU",
     mensagem: "Conheça a RMD Automação: sua casa inteligente num painel só.",
@@ -109,7 +109,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "beta", nome: "Beta", para: "Assistente com voz", ramo: "Assistentes",
-    frase: "Assistente virtual que conversa por voz e ajuda a usar o celular.",
+    frase: "Assistente virtual que conversa por voz e ajuda a usar o celular. A partir de R$ 29,90 por mês.",
     url: "https://rmd-vendas.github.io/p/beta.html", pagina: "p/beta.html",
     cor: "#d63384", sigla: "BE",
     mensagem: "Conheça a Beta: assistente virtual com voz.",
@@ -117,7 +117,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "secretaria", nome: "RMD Secretária", para: "Quem marca compromisso pelo WhatsApp", ramo: "Assistentes",
-    frase: "Acha os compromissos nas mensagens do WhatsApp, guarda na agenda e envia mensagens por voz.",
+    frase: "Acha os compromissos no WhatsApp, guarda na agenda e envia mensagens por voz. R$ 39,90 por mês.",
     url: "https://rmd-vendas.github.io/p/secretaria.html", pagina: "p/secretaria.html",
     cor: "#b4472f", sigla: "SE",
     mensagem: "Conheça a RMD Secretária: uma secretária no seu WhatsApp.",
@@ -137,7 +137,9 @@ window.RMD_PLANOS_INTERNOS = [
   { nome: "Plano de vendas do delivery", sobre: "Pede Sul e Delivery Próprio: concorrência, preços, promoções, lucro, passo a passo e mensagens",
     url: "https://claude.ai/artifact/4C2XRYS67bhw6jeC11feNr" },
   { nome: "Plano de vendas do NeuroTrilha", sobre: "Regras, concorrência, preços, promoções, lucro, passo a passo e mensagens",
-    url: "https://claude.ai/artifact/2aUMUvaHdxcjgozuP5dzRG" }
+    url: "https://claude.ai/artifact/2aUMUvaHdxcjgozuP5dzRG" },
+  { nome: "Preços dos outros sistemas", sobre: "PontoFace, Atendimento, AudioLab, Church, Obra 360, Automação, Beta e Secretária: mercado, preços, custos e lucro",
+    url: "https://claude.ai/artifact/H2AG4M3FAozhRGj2eVkPJc" }
 ];
 
 window.RMD_WHATSAPP = "(79) 98865-3766";
