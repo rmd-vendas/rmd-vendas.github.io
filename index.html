@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vendas RMD</title>
+<meta name="description" content="Apresente e envie aos clientes os sistemas da RMD.">
+<meta name="theme-color" content="#10202e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vendas RMD">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Vendas RMD: a "pasta do vendedor". Um cartão por sistema, com Apresentar, Enviar e QR Code; envio de vários de uma vez; área só do Rinaldo. */
+:root {
+  --bg: #f3f5f7; --sup: #ffffff; --tx: #10202e; --tx2: #556572; --linha: #dbe2e8; --tinta: #10202e;
+  --acento: #e8542a; --acento-tx: #ffffff; --ok: #1f8a4c; --ok-fundo: #e2f3e8;
+  --f-titulo: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0c1823; --sup: #142636; --tx: #eef2f5; --tx2: #a6b4bf; --linha: #24394b; --tinta: #0a141d;
+  --acento: #ff7a52; --ok: #4ccf7e; --ok-fundo: #12321f; color-scheme: dark; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--tx); font-family: var(--f-texto); font-size: 16px; line-height: 1.5; min-height: 100vh; }
+.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.caixa-larga { max-width: 1080px; margin: 0 auto; }
+header { background: var(--tinta); color: #fff; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 22px; }
+header .caixa-larga { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header img { width: 44px; height: 44px; border-radius: 12px; }
+header h1 { font-family: var(--f-titulo); font-weight: 800; font-size: 24px; margin: 0; line-height: 1.1; }
+header p { margin: 0; color: #b8c6d1; font-size: 14px; }
+header .instalar { margin-left: auto; }
+main { padding-block: 22px 120px; display: grid; gap: 30px; }
+h2 { font-family: var(--f-titulo); font-weight: 800; font-size: 21px; margin: 0; }
+.sub { color: var(--tx2); margin: 4px 0 0; font-size: 15px; }
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; }
+.cartao { background: var(--sup); border: 1px solid var(--linha); border-radius: 18px; padding: 18px; display: grid; gap: 12px; align-content: start; position: relative; }
+.cartao.marcado { outline: 3px solid var(--acento); outline-offset: -1px; }
+.topo-c { display: flex; gap: 12px; align-items: center; }
+.sigla { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-family: var(--f-titulo); font-weight: 800; font-size: 18px; flex: none; }
+.topo-c h3 { margin: 0; font-family: var(--f-titulo); font-weight: 800; font-size: 20px; line-height: 1.1; }
+.topo-c small { color: var(--tx2); font-size: 13px; font-weight: 600; }
+.cartao p { margin: 0; color: var(--tx2); font-size: 15px; }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+button, .bt { font: inherit; font-weight: 700; font-size: 15px; border-radius: 12px; padding: 11px 12px; cursor: pointer; border: 1px solid var(--linha); background: var(--bg); color: var(--tx); text-align: center; text-decoration: none; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+button.forte, .bt.forte { background: var(--acento); color: var(--acento-tx); border-color: var(--acento); }
+button:focus-visible, .bt:focus-visible, input:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.marcar { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--tx2); cursor: pointer; }
+.marcar input { width: 20px; height: 20px; accent-color: var(--acento); }
+.interno { display: grid; gap: 10px; margin-top: 14px; }
+.interno a { display: grid; gap: 2px; background: var(--sup); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; color: var(--tx); text-decoration: none; }
+.interno a b { font-size: 16px; }
+.interno a span { color: var(--tx2); font-size: 14px; }
+.aviso { font-size: 14px; color: var(--tx2); background: var(--sup); border: 1px dashed var(--linha); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+/* barra de envio de vários */
+.barra { position: fixed; left: 0; right: 0; bottom: 0; background: var(--tinta); color: #fff; padding-top: 12px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 20; box-shadow: 0 -10px 30px rgba(0,0,0,.25); }
+.barra .caixa-larga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.barra span { font-weight: 600; flex: 1 1 160px; }
+/* janelas */
+.fundo { position: fixed; inset: 0; background: rgba(5, 12, 18, .6); z-index: 30; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); }
+.janela { background: var(--sup); color: var(--tx); border-radius: 20px; padding: 20px; width: min(460px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 12px; }
+.janela h3 { margin: 0; font-family: var(--f-titulo); font-weight: 800; font-size: 20px; }
+.janela label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.janela input, .janela textarea { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--bg); color: var(--tx); width: 100%; }
+.janela textarea { min-height: 140px; resize: vertical; }
+.janela .linha-bts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qr { background: #fff; border-radius: 14px; padding: 14px; justify-self: center; width: min(300px, 100%); }
+.qr svg { display: block; width: 100%; height: auto; }
+.link-txt { font-size: 13px; color: var(--tx2); word-break: break-all; text-align: center; user-select: all; }
+.msg-ok { color: var(--ok); font-weight: 700; font-size: 14px; min-height: 1.2em; }
+/* apresentação em tela cheia */
+.apresentar { position: fixed; inset: 0; z-index: 25; background: var(--tinta); display: grid; grid-template-rows: auto 1fr; }
+.apresentar .topo-a { display: flex; gap: 8px; align-items: center; padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 8px; color: #fff; }
+.apresentar .topo-a b { flex: 1; font-family: var(--f-titulo); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apresentar .topo-a button { min-height: 40px; padding: 8px 12px; background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.25); }
+.apresentar iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+main section { min-width: 0; }
+/* filtro por ramo */
+.filtro { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; margin-top: 12px; scrollbar-width: none; }
+.filtro::-webkit-scrollbar { display: none; }
+.filtro button { min-height: 40px; padding: 8px 14px; border-radius: 99px; white-space: nowrap; flex: none; font-size: 14px; background: var(--sup); }
+.filtro button[aria-pressed="true"] { background: var(--tx); color: var(--bg); border-color: var(--tx); }
+.selo-breve { position: absolute; top: 14px; right: 14px; background: var(--ok-fundo); color: var(--ok); font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; text-transform: uppercase; letter-spacing: .04em; }
+.acoes .largo { grid-column: 1 / -1; }
+/* vídeos */
+.vids { display: grid; gap: 10px; }
+.vid { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--linha); border-radius: 14px; padding: 8px; }
+.vid .capa { position: relative; width: 112px; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #0a141d; border: 0; padding: 0; min-height: 0; }
+.vid .capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vid .capa::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 22px; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+.vid b { display: block; font-size: 15px; line-height: 1.25; }
+.vid small { color: var(--tx2); font-size: 13px; }
+.vid .bts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.vid .bts button { min-height: 38px; padding: 6px 12px; font-size: 14px; }
+.gerais { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); margin-top: 14px; }
+.gerais .vid { background: var(--sup); }
+.player { position: fixed; inset: 0; z-index: 40; background: #000; display: grid; grid-template-rows: auto 1fr; }
+.player .topo-a { display: flex; gap: 8px; align-items: center; padding-top: calc(env(safe-area-inset-top, 0px) + 8px); padding-bottom: 8px; color: #fff; }
+.player .topo-a b { flex: 1; font-family: var(--f-titulo); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player .topo-a button { min-height: 40px; padding: 8px 12px; background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.25); }
+.player video { width: 100%; height: 100%; min-height: 0; background: #000; }
+.ajuda ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 15px; }
+footer { color: var(--tx2); font-size: 13px; text-align: center; }
+</style>
+</head>
+<body>
+<header class="pad"><div class="caixa-larga">
+  <img src="icones/icone-192.png" alt="" width="44" height="44">
+  <div><h1>Vendas RMD</h1><p>Apresente e envie os sistemas aos clientes</p></div>
+  <button class="instalar" id="btInstalar" type="button" hidden>Instalar ícone</button>
+</div></header>
+
+<main class="pad"><div class="caixa-larga" style="display:grid;gap:30px">
+  <section id="secGerais">
+    <h2>Vídeo da RMD</h2>
+    <p class="sub">Para apresentar a empresa toda. Os vídeos de cada sistema ficam no cartão dele.</p>
+    <div class="gerais" id="gerais"></div>
+  </section>
+
+  <section>
+    <h2>Sistemas</h2>
+    <p class="sub">Toque em Apresentar para mostrar ao cliente. Para mandar vários de uma vez, marque os que quiser e toque em Enviar marcados.</p>
+    <div class="filtro" id="filtro" role="group" aria-label="Filtrar por ramo"></div>
+    <div class="cartoes" id="cartoes"></div>
+  </section>
+
+  <section>
+    <h2>Só para você</h2>
+    <p class="sub">Resumo, concorrência, preços, promoções, lucro, passo a passo e mensagens prontas.</p>
+    <div class="interno" id="interno"></div>
+    <p class="aviso">Estas páginas ficam no Claude e só abrem com o seu login. Não mande para o cliente: elas têm a estratégia e os custos.</p>
+  </section>
+
+  <section class="ajuda">
+    <h2>Colocar o ícone no aparelho</h2>
+    <div class="cartoes">
+      <div class="cartao"><h3 style="margin:0">Android (celular ou tablet)</h3><ol><li>Abra este endereço no Chrome.</li><li>Toque no botão Instalar ícone, lá em cima, ou nos três pontinhos → Adicionar à tela inicial.</li></ol></div>
+      <div class="cartao"><h3 style="margin:0">iPhone e iPad</h3><ol><li>Abra este endereço no Safari.</li><li>Toque em Compartilhar → Adicionar à Tela de Início.</li></ol></div>
+      <div class="cartao"><h3 style="margin:0">Computador</h3><ol><li>Abra no Edge ou no Chrome.</li><li>Clique em Instalar ícone, lá em cima, ou no ícone de instalar na barra de endereço.</li></ol></div>
+    </div>
+  </section>
+  <footer>RMD · Aracaju, Sergipe · WhatsApp <span id="zap"></span></footer>
+</div></main>
+
+<div class="barra pad" id="barra" hidden><div class="caixa-larga">
+  <span id="barraTxt"></span>
+  <button type="button" id="btLimpar">Desmarcar</button>
+  <button type="button" class="forte" id="btEnviarMarcados">Enviar marcados</button>
+</div></div>
+
+<div class="apresentar" id="apresentar" hidden>
+  <div class="topo-a pad">
+    <button type="button" id="btVoltar">← Voltar</button>
+    <b id="apTitulo"></b>
+    <button type="button" id="apQr">QR Code</button>
+    <button type="button" id="apEnviar">Enviar</button>
+  </div>
+  <iframe id="apFrame" title="Página de apresentação" allow="fullscreen"></iframe>
+</div>
+
+<div class="fundo" id="janEnviar" hidden><div class="janela" role="dialog" aria-modal="true" aria-labelledby="envTitulo">
+  <h3 id="envTitulo">Enviar ao cliente</h3>
+  <label for="envNome">Nome do cliente (opcional)<input id="envNome" autocomplete="off" placeholder="Ex.: Maria"></label>
+  <label for="envFone">WhatsApp do cliente (opcional)<input id="envFone" inputmode="tel" autocomplete="off" placeholder="(79) 9 9999-9999"></label>
+  <label for="envTexto">Mensagem<textarea id="envTexto"></textarea></label>
+  <div class="linha-bts">
+    <button type="button" class="forte" id="envZap">WhatsApp</button>
+    <button type="button" id="envOutro">Outro app</button>
+  </div>
+  <div class="linha-bts">
+    <button type="button" id="envCopiar">Copiar texto</button>
+    <button type="button" id="envFechar">Fechar</button>
+  </div>
+  <div class="msg-ok" id="envMsg" role="status"></div>
+</div></div>
+
+<div class="fundo" id="janVideos" hidden><div class="janela" role="dialog" aria-modal="true" aria-labelledby="vidTitulo">
+  <h3 id="vidTitulo">Vídeos</h3>
+  <div class="vids" id="vidLista"></div>
+  <p class="sub" style="margin:0;font-size:13px" id="vidDica"></p>
+  <div class="msg-ok" id="vidMsg" role="status"></div>
+  <button type="button" id="vidFechar">Fechar</button>
+</div></div>
+
+<div class="player" id="player" hidden>
+  <div class="topo-a pad">
+    <button type="button" id="plVoltar">← Voltar</button>
+    <b id="plTitulo"></b>
+    <button type="button" id="plEnviar">Enviar</button>
+  </div>
+  <video id="plVideo" controls playsinline preload="metadata"></video>
+</div>
+
+<div class="fundo" id="janQr" hidden><div class="janela" role="dialog" aria-modal="true" aria-labelledby="qrTitulo">
+  <h3 id="qrTitulo">QR Code</h3>
+  <p class="sub" style="margin:0">O cliente aponta a câmera do celular e abre a página.</p>
+  <div class="qr" id="qrDesenho"></div>
+  <div class="link-txt" id="qrLink"></div>
+  <button type="button" id="qrFechar">Fechar</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="sistemas.js"></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.RMD_SISTEMAS || [], P = window.RMD_PLANOS_INTERNOS || [];
+  var $ = function (id) { return document.getElementById(id); };
+  var marcados = [];
+  var atual = null;        // sistema aberto na apresentação
+  var envio = [];          // sistemas que vão na mensagem
+  $("zap").textContent = window.RMD_WHATSAPP || "";
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  var BASE = window.RMD_ENDERECO || "https://rmd-vendas.github.io/";
+  var G = window.RMD_VIDEOS_GERAIS || [];
+  var filtroAtual = "Todos";
+
+  // cartões dos sistemas
+  function desenharCartoes() {
+    var lista = S.filter(function (s) { return filtroAtual === "Todos" || s.ramo === filtroAtual; });
+    $("cartoes").innerHTML = lista.map(function (s) {
+      var nv = (s.videos || []).length, marcado = marcados.indexOf(s.id) >= 0;
+      // grade de 2 colunas: Apresentar | Enviar, QR | Vídeos, Ver funcionando (o último ímpar ocupa a linha toda)
+      var itens = ['<button type="button" class="forte" data-acao="apresentar">Apresentar</button>', '<button type="button" data-acao="enviar">Enviar</button>',
+        '<button type="button" data-acao="qr">QR Code</button>'];
+      if (nv) itens.push('<button type="button" data-acao="videos">▶ Vídeos (' + nv + ')</button>');
+      if (s.demo) itens.push('<a class="bt" href="' + esc(s.demo) + '" target="_blank" rel="noopener">Ver funcionando</a>');
+      if (itens.length % 2) itens[itens.length - 1] = itens[itens.length - 1].replace(/^<(button|a) /, '<$1 class="largo" ').replace('class="largo" class="bt"', 'class="bt largo"');
+      var bts = itens.join("");
+      return '<article class="cartao' + (marcado ? ' marcado' : '') + '" data-id="' + esc(s.id) + '">' +
+        (s.embreve ? '<span class="selo-breve">Em breve</span>' : '') +
+        '<div class="topo-c"><span class="sigla" style="background:' + esc(s.cor) + '">' + esc(s.sigla) + '</span><div><h3>' + esc(s.nome) + '</h3><small>' + esc(s.para) + '</small></div></div>' +
+        '<p>' + esc(s.frase) + '</p>' +
+        '<div class="acoes">' + bts + '</div>' +
+        '<label class="marcar"><input type="checkbox" data-acao="marcar"' + (marcado ? ' checked' : '') + '> Marcar para enviar junto</label></article>';
+    }).join("");
+  }
+  // filtro por ramo (na ordem em que aparecem no catálogo)
+  var ramos = ["Todos"];
+  S.forEach(function (s) { if (s.ramo && ramos.indexOf(s.ramo) < 0) ramos.push(s.ramo); });
+  $("filtro").innerHTML = ramos.map(function (r) { return '<button type="button" aria-pressed="' + (r === "Todos") + '" data-ramo="' + esc(r) + '">' + esc(r) + '</button>'; }).join("");
+  $("filtro").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-ramo]"); if (!b) return;
+    filtroAtual = b.dataset.ramo;
+    $("filtro").querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    desenharCartoes();
+  });
+  desenharCartoes();
+  $("interno").innerHTML = P.map(function (p) {
+    return '<a href="' + esc(p.url) + '" target="_blank" rel="noopener"><b>' + esc(p.nome) + '</b><span>' + esc(p.sobre) + '</span></a>';
+  }).join("");
+
+  function sistema(id) { return S.filter(function (s) { return s.id === id; })[0]; }
+
+  $("cartoes").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-acao]"); if (!b) return;
+    var card = b.closest(".cartao"), s = sistema(card.dataset.id), acao = b.dataset.acao;
+    if (acao === "apresentar") abrir(s);
+    else if (acao === "enviar") abrirEnvio([s]);
+    else if (acao === "qr") mostrarQr(s);
+    else if (acao === "videos") abrirVideos(s);
+  });
+
+  // ===== vídeos =====
+  function itemVideo(v, nomeSistema) {
+    return { nome: v.titulo, arquivo: v.arquivo, min: v.min, url: BASE + "videos/" + v.arquivo,
+      mensagem: v.mensagem || ("Veja o vídeo " + v.titulo + (nomeSistema && v.titulo.indexOf(nomeSistema.replace(/^RMD /, "")) < 0 ? " (" + nomeSistema + ")" : "") + ".") };
+  }
+  function htmlVideo(v, i) {
+    return '<div class="vid" data-i="' + i + '"><button type="button" class="capa" data-v="assistir" aria-label="Assistir ' + esc(v.nome) + '"><img src="videos/capas/' + esc(v.arquivo.replace(/\.mp4$/, ".jpg")) + '" alt="" loading="lazy"></button>' +
+      '<div><b>' + esc(v.nome) + '</b><small>' + esc(v.min || "") + '</small><div class="bts"><button type="button" data-v="assistir">Assistir</button><button type="button" class="forte" data-v="enviar">Enviar</button></div></div></div>';
+  }
+  var listaVid = [], vidAtual = null;
+  var podeArquivo = !!(navigator.canShare && window.File && (function () { try { return navigator.canShare({ files: [new File([""], "x.mp4", { type: "video/mp4" })] }); } catch (e) { return false; } })());
+  function abrirVideos(s) {
+    listaVid = (s.videos || []).map(function (v) { return itemVideo(v, s.nome); });
+    $("vidTitulo").textContent = "Vídeos · " + s.nome;
+    $("vidLista").innerHTML = listaVid.map(htmlVideo).join("");
+    $("vidDica").textContent = podeArquivo ? "Enviar manda o próprio vídeo: escolha o WhatsApp e o contato." : "Enviar manda o link do vídeo. No celular, o vídeo vai inteiro pelo WhatsApp.";
+    $("vidMsg").textContent = "";
+    $("janVideos").hidden = false;
+  }
+  $("gerais").innerHTML = G.map(function (v, i) { return htmlVideo(itemVideo(v, ""), i); }).join("");
+  $("secGerais").hidden = G.length === 0;
+  function cliqueVideo(lista, ev, msgEl) {
+    var b = ev.target.closest("[data-v]"); if (!b) return;
+    var v = lista[+b.closest(".vid").dataset.i];
+    if (b.dataset.v === "assistir") assistir(v); else enviarVideo(v, msgEl);
+  }
+  $("vidLista").addEventListener("click", function (ev) { cliqueVideo(listaVid, ev, $("vidMsg")); });
+  $("gerais").addEventListener("click", function (ev) { cliqueVideo(G.map(function (v) { return itemVideo(v, ""); }), ev, null); });
+  $("vidFechar").addEventListener("click", function () { $("janVideos").hidden = true; });
+
+  function assistir(v) {
+    vidAtual = v; $("plTitulo").textContent = v.nome; $("plVideo").src = "videos/" + v.arquivo;
+    $("player").hidden = false; document.body.style.overflow = "hidden";
+    var p = $("plVideo").play(); if (p && p.catch) p.catch(function () {});
+  }
+  function fecharPlayer() {
+    $("plVideo").pause(); $("plVideo").removeAttribute("src"); $("plVideo").load();
+    $("player").hidden = true; if ($("apresentar").hidden) document.body.style.overflow = "";
+  }
+  $("plVoltar").addEventListener("click", fecharPlayer);
+  $("plEnviar").addEventListener("click", function () { if (vidAtual) enviarVideo(vidAtual, null); });
+
+  // No celular: manda o arquivo do vídeo (chega como vídeo no WhatsApp). Senão: manda o link.
+  function enviarVideo(v, msgEl) {
+    function aviso(t) { if (msgEl) msgEl.textContent = t; }
+    if (!podeArquivo) { abrirEnvio([v]); return; }
+    aviso("Preparando o vídeo…");
+    fetch("videos/" + v.arquivo).then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }).then(function (b) {
+      var f = new File([b], v.arquivo, { type: "video/mp4" });
+      if (!navigator.canShare({ files: [f] })) throw new Error();
+      aviso("");
+      return navigator.share({ files: [f], text: v.mensagem, title: v.nome }).catch(function (e) { if (e && e.name !== "AbortError") throw e; });
+    }).catch(function () { aviso(""); abrirEnvio([v]); });
+  }
+  $("cartoes").addEventListener("change", function (ev) {
+    if (ev.target.dataset.acao !== "marcar") return;
+    var card = ev.target.closest(".cartao"), id = card.dataset.id;
+    card.classList.toggle("marcado", ev.target.checked);
+    marcados = marcados.filter(function (x) { return x !== id; });
+    if (ev.target.checked) marcados.push(id);
+    desenharBarra();
+  });
+  function desenharBarra() {
+    $("barra").hidden = marcados.length === 0;
+    $("barraTxt").textContent = marcados.length + (marcados.length === 1 ? " sistema marcado" : " sistemas marcados");
+  }
+  $("btLimpar").addEventListener("click", function () {
+    marcados = [];
+    document.querySelectorAll('[data-acao="marcar"]').forEach(function (c) { c.checked = false; c.closest(".cartao").classList.remove("marcado"); });
+    desenharBarra();
+  });
+  $("btEnviarMarcados").addEventListener("click", function () { abrirEnvio(marcados.map(sistema)); });
+
+  // apresentação dentro do app
+  function abrir(s) {
+    atual = s; $("apTitulo").textContent = s.nome; $("apFrame").src = s.pagina || s.url; $("apresentar").hidden = false; document.body.style.overflow = "hidden";
+  }
+  $("btVoltar").addEventListener("click", function () { $("apresentar").hidden = true; $("apFrame").src = "about:blank"; document.body.style.overflow = ""; });
+  $("apEnviar").addEventListener("click", function () { abrirEnvio([atual]); });
+  $("apQr").addEventListener("click", function () { mostrarQr(atual); });
+
+  // envio
+  function montarTexto() {
+    var nome = $("envNome").value.trim(), oi = nome ? "Olá, " + nome + "!" : "Olá!";
+    if (envio.length === 1) return oi + " " + envio[0].mensagem + "\n" + envio[0].url;
+    return oi + " Seguem os sistemas da RMD:\n" + envio.map(function (s) { return "• " + s.nome + ": " + s.url; }).join("\n");
+  }
+  function abrirEnvio(lista) {
+    envio = lista.filter(Boolean); if (!envio.length) return;
+    $("envTitulo").textContent = envio.length === 1 ? "Enviar " + envio[0].nome : "Enviar " + envio.length + " sistemas";
+    $("envTexto").value = montarTexto(); $("envMsg").textContent = "";
+    $("envOutro").hidden = !navigator.share;
+    $("janEnviar").hidden = false; $("envNome").focus();
+  }
+  $("envNome").addEventListener("input", function () { $("envTexto").value = montarTexto(); });
+  $("envZap").addEventListener("click", function () {
+    var fone = $("envFone").value.replace(/\D/g, "");
+    if (fone && fone.length <= 11) fone = "55" + fone;
+    var url = "https://wa.me/" + (fone.length >= 12 ? fone : "") + "?text=" + encodeURIComponent($("envTexto").value);
+    window.open(url, "_blank", "noopener");
+    $("envMsg").textContent = "Abrindo o WhatsApp: confira e toque em enviar lá.";
+  });
+  $("envOutro").addEventListener("click", function () {
+    var t = $("envTexto").value;
+    navigator.share({ title: envio.length === 1 ? envio[0].nome : "Sistemas da RMD", text: t }).catch(function () {});
+  });
+  $("envCopiar").addEventListener("click", function () {
+    var t = $("envTexto").value;
+    function selecionar() { $("envTexto").select(); $("envMsg").textContent = "Texto selecionado: copie."; }
+    try { navigator.clipboard.writeText(t).then(function () { $("envMsg").textContent = "Texto copiado."; }, selecionar); } catch (e) { selecionar(); }
+  });
+  $("envFechar").addEventListener("click", function () { $("janEnviar").hidden = true; });
+
+  // QR Code
+  function mostrarQr(s) {
+    $("qrTitulo").textContent = "QR Code · " + s.nome; $("qrLink").textContent = s.url;
+    if (window.qrcode) { var q = qrcode(0, "M"); q.addData(s.url); q.make(); $("qrDesenho").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+    else $("qrDesenho").textContent = "Sem internet agora: o QR Code precisa de internet na primeira vez.";
+    $("janQr").hidden = false;
+  }
+  $("qrFechar").addEventListener("click", function () { $("janQr").hidden = true; });
+
+  // fechar janelas tocando fora ou com Esc
+  ["janEnviar", "janQr", "janVideos"].forEach(function (id) { $(id).addEventListener("click", function (ev) { if (ev.target.id === id) $(id).hidden = true; }); });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    if (!$("janQr").hidden) $("janQr").hidden = true; else if (!$("janEnviar").hidden) $("janEnviar").hidden = true;
+    else if (!$("player").hidden) fecharPlayer(); else if (!$("janVideos").hidden) $("janVideos").hidden = true; else if (!$("apresentar").hidden) $("btVoltar").click();
+  });
+
+  // instalar o ícone (Android e computador; no iPhone é pelo Compartilhar)
+  var pedido = null;
+  window.addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); pedido = ev; $("btInstalar").hidden = false; });
+  $("btInstalar").addEventListener("click", function () { if (!pedido) return; pedido.prompt(); pedido.userChoice.finally(function () { pedido = null; $("btInstalar").hidden = true; }); });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+})();
+</script>
+</body>
+</html>
