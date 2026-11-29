@@ -1,6 +1,6 @@
 /* Vendas RMD: guarda o app para abrir rápido e até sem internet (as páginas dos sistemas precisam de internet).
    Sempre busca a versão nova quando tem internet; sem internet, usa a cópia guardada. */
-const CACHE = "vendas-rmd-2";
+const CACHE = "vendas-rmd-3";
 const ARQUIVOS = ["./", "index.html", "sistemas.js", "manifest.webmanifest", "icones/icone-192.png", "icones/icone-512.png", "icones/icone-32.png"];
 // Os vídeos NÃO são guardados (são grandes): vêm sempre da internet.
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS))); self.skipWaiting(); });
