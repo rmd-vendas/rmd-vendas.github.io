@@ -80,6 +80,9 @@ button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { 
 .login { display: grid; gap: 10px; max-width: 420px; margin-top: 12px; }
 .login label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
 .login input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--sup); color: var(--tx); width: 100%; }
+.cx-login { background: var(--sup); border: 2px solid var(--acento); border-radius: 18px; padding: 16px; }
+.cx-login h3 { margin: 0 0 4px; font-family: var(--f-titulo); font-size: 19px; }
+.acoes-rel { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .erro { color: var(--ruim); margin: 0; font-weight: 600; min-height: 1.2em; }
 @media (max-width: 480px) { header h1 { font-size: 21px; } .entrada b { font-size: 17px; } }
 </style>
@@ -93,7 +96,7 @@ button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { 
 <main class="pad"><div class="caixa-larga" style="display:grid;gap:26px">
   <nav class="entradas" aria-label="Partes do app">
     <a class="entrada" href="index.html"><span class="ic" aria-hidden="true">💼</span><span><b>Vendas RMD</b><span>Apresente e envie os sistemas aos clientes</span></span></a>
-    <a class="entrada mon" href="#monitor"><span class="ic" aria-hidden="true">📡</span><span><b>Monitoramento</b><span>Sistemas no ar, empresas funcionando e acessos</span></span></a>
+    <a class="entrada mon" href="#acessos"><span class="ic" aria-hidden="true">📡</span><span><b>Monitoramento</b><span>Sistemas no ar, empresas funcionando e acessos</span></span></a>
   </nav>
 
   <section id="monitor" aria-labelledby="tMon">
@@ -102,15 +105,21 @@ button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { 
     <div id="resumo" style="margin-top:12px" aria-live="polite"></div>
   </section>
 
-  <section aria-labelledby="tSites">
-    <h2 id="tSites">Sistemas no ar</h2>
-    <div id="sites"></div>
+  <section id="acessos" aria-labelledby="tAc">
+    <h2 id="tAc">📊 Relatório de acessos</h2>
+    <p class="sub">Quantas pessoas entraram em cada empresa, os pedidos e se a própria loja está usando o sistema.</p>
+    <div id="relatorio" style="margin-top:12px"></div>
   </section>
 
   <section aria-labelledby="tEmp">
-    <h2 id="tEmp">Empresas do Pede Sul</h2>
-    <p class="sub">Coletivo (na vitrine do Pede Sul) e individuais (sistema próprio da loja), como a Êta Brownie.</p>
+    <h2 id="tEmp">Detalhes de cada empresa</h2>
+    <p class="sub">Horários de mais acesso, teste grátis e botões para bloquear ou desbloquear.</p>
     <div id="empresas"></div>
+  </section>
+
+  <section aria-labelledby="tSites">
+    <h2 id="tSites">Sistemas no ar</h2>
+    <div id="sites"></div>
   </section>
 </div></main>
 <script src="empresas-config.js"></script>

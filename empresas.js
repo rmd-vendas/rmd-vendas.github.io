@@ -153,32 +153,49 @@
       '<h3 class="grupo">Sistemas individuais <small>(de um cliente só)</small></h3><ul class="lista-sites">' + ind.map(htmlSite).join("") + "</ul>" +
       '<p class="nota">Conferido às ' + hora(st.sitesEm) + (st.sitesDoServidor ? " pelo servidor da RMD." : " por este aparelho (o conferidor do servidor não respondeu).") + "</p>";
 
-    var h;
+    var h, rel;
     if (!ler(CHAVE_SESSAO)) {
-      h = '<p class="sub">Para ver os acessos e a situação de cada empresa, entre com o mesmo login de desenvolvedor da Área RMD do Pede Sul.</p>' +
-        '<form id="fLogin" class="login" autocomplete="on"><label>E-mail do desenvolvedor<input id="lEmail" type="email" autocomplete="username" required></label>' +
+      // sem login: a caixa de entrada fica no topo, bem à vista (só é preciso entrar uma vez neste aparelho)
+      var emailSalvo = ler("rmdempresas_email") || "";
+      rel = '<div class="cx-login"><h3>🔒 Entre uma vez para ver o relatório</h3>' +
+        '<p class="sub" style="margin:0">Use o mesmo e-mail e senha da Área RMD do Pede Sul. Depois disso o app fica entrado neste aparelho e mostra tudo sozinho.</p>' +
+        '<form id="fLogin" class="login" autocomplete="on"><label>E-mail<input id="lEmail" type="email" autocomplete="username" required value="' + esc(emailSalvo) + '"></label>' +
         '<label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>' +
-        '<button class="bt forte" type="submit">Entrar</button><p class="erro" id="lErro" role="alert">' + esc(st.avisoLogin || "") + '</p></form>';
+        '<button class="bt forte" type="submit">Entrar e ver o relatório</button><p class="erro" id="lErro" role="alert">' + esc(st.avisoLogin || "") + '</p></form></div>';
+      h = '<p class="sub">Aparece depois que você entrar, logo acima.</p>';
     } else {
-      h = (st.monitorErro ? '<div class="resumo ruim">' + esc(st.monitorErro) + "</div>" : "");
+      rel = (st.monitorErro ? '<div class="resumo ruim">' + esc(st.monitorErro) + "</div>" : "");
+      h = "";
       if (st.monitor) {
+        rel += V.relatorio(st.monitor) +
+          '<div class="acoes-rel"><button type="button" class="bt forte" id="btEnviarRel">📤 Enviar relatório (WhatsApp)</button><button type="button" class="bt" id="btAtualizar2">↻ Atualizar agora</button></div>' +
+          '<p class="nota">Conferido às ' + hora(st.monitorEm) + ". " + esc(V.nota(inicio)) + "</p>";
         h += V.vitrine(st.monitor.vitrine);
         h += V.ordenar(lojas, inicio).map(function (l) {
           var end = enderecoDa(l.slug), si = end && (st.sites || []).filter(function (x) { return x.url === end; })[0];
           return V.cartao(l, { inicioHoras: inicio, endereco: end, siteSituacao: si ? (NOME_SIT[si.situacao] || NOME_SIT.desconhecido)[1] : "", botoes: true });
         }).join("");
-        h += '<p class="nota">Conferido às ' + hora(st.monitorEm) + ". " + esc(V.nota(inicio)) + "</p>";
-      } else if (!st.monitorErro) h += '<p class="sub">Carregando…</p>';
-      h += '<p class="nota"><button class="bt-link" type="button" id="btSair">Sair do login de desenvolvedor</button></p>';
+      } else if (!st.monitorErro) rel += '<p class="sub">Carregando o relatório…</p>';
+      h += '<p class="nota">Entrado como ' + esc((ler(CHAVE_SESSAO) || {}).email || "desenvolvedor") + ' · <button class="bt-link" type="button" id="btSair">Sair</button></p>';
     }
+    $("#relatorio").innerHTML = rel;
     $("#empresas").innerHTML = h;
+  }
+
+  async function enviarRelatorio() {
+    if (!st.monitor) return;
+    var txt = V.relatorioTexto(st.monitor);
+    try { if (navigator.share) { await navigator.share({ title: "Relatório de acessos RMD", text: txt }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(txt); alert("Relatório copiado. Cole no WhatsApp ou onde quiser."); }
+    catch (e) { window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener"); }
   }
 
   document.addEventListener("submit", async function (ev) {
     if (ev.target.id !== "fLogin") return;
     ev.preventDefault();
     var b = ev.target.querySelector("button"); b.disabled = true; $("#lErro").textContent = "";
-    try { await auth("token?grant_type=password", { email: $("#lEmail").value.trim().toLowerCase(), password: $("#lSenha").value }); st.avisoLogin = null; desenhar(); carregarEmpresas(); }
+    var email = $("#lEmail").value.trim().toLowerCase();
+    try { await auth("token?grant_type=password", { email: email, password: $("#lSenha").value }); gravar("rmdempresas_email", email); st.avisoLogin = null; desenhar(); carregarEmpresas(); }
     catch (e) { $("#lErro").textContent = e.message; b.disabled = false; }
   });
   document.addEventListener("click", async function (ev) {
@@ -195,7 +212,8 @@
       return;
     }
     if (ev.target.id === "btSair") { gravar(CHAVE_SESSAO, null); st.monitor = null; st.monitorErro = null; desenhar(); }
-    if (ev.target.id === "btAtualizar") { st.sites = null; desenhar(); conferirSites(); carregarEmpresas(); }
+    if (ev.target.id === "btEnviarRel") { enviarRelatorio(); return; }
+    if (ev.target.id === "btAtualizar" || ev.target.id === "btAtualizar2") { st.sites = null; desenhar(); conferirSites(); carregarEmpresas(); }
   });
 
   function tudo() { conferirSites(); carregarEmpresas(); }
