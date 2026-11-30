@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script>/* RMD Empresas (30/11/2026): o ícone já instalado ainda abre aqui (o Android demora para trocar o início).
+   Aberto pelo ícone (app instalado), vai primeiro para o início do RMD Empresas; o botão "Vendas RMD" de lá volta para cá.
+   Pelo navegador (cliente que recebeu o link) não muda nada. */
+(function(){try{var app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+if(app&&!sessionStorage.getItem("rmd_emp_inicio")&&!/empresas\.html/.test(document.referrer)){sessionStorage.setItem("rmd_emp_inicio","1");location.replace("empresas.html");}}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vendas RMD</title>
