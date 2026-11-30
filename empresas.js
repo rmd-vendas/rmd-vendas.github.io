@@ -91,11 +91,18 @@
     }
     return s.access_token;
   }
-  async function rpc(nome) {
+  async function rpc(nome, args, jaTentou) {
     var tk = await token();
-    if (!tk) throw Object.assign(new Error("Entre com o login de desenvolvedor."), { codigo: "SEM_LOGIN" });
-    var resp = await fetch(URL_B + "/rest/v1/rpc/" + nome, { method: "POST", headers: { apikey: CHAVE, Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: "{}" });
+    if (!tk) throw Object.assign(new Error("Sua entrada venceu. Entre de novo."), { codigo: "SEM_LOGIN" });
+    var resp = await fetch(URL_B + "/rest/v1/rpc/" + nome, { method: "POST", headers: { apikey: CHAVE, Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
     var j = await resp.json().catch(function () { return {}; });
+    if (resp.status === 401 && /JWT|token/i.test(j.message || "")) {
+      // entrada vencida ou desfeita: tenta renovar uma vez; se não der, pede o login de novo
+      var s = ler(CHAVE_SESSAO);
+      if (s && !jaTentou) { s.expira_em = 0; gravar(CHAVE_SESSAO, s); return rpc(nome, args, true); }
+      gravar(CHAVE_SESSAO, null);
+      throw Object.assign(new Error("Sua entrada venceu. Entre de novo."), { codigo: "SEM_LOGIN" });
+    }
     if (!resp.ok) throw Object.assign(new Error(j.hint || j.message || ("Erro " + resp.status)), { codigo: j.message });
     return j;
   }
@@ -103,24 +110,16 @@
     if (!ler(CHAVE_SESSAO)) { st.monitor = null; desenhar(); return; }
     try { st.monitor = await rpc("pedesul_rmd_monitor"); st.monitorErro = null; }
     catch (e) {
-      if (e.codigo === "SEM_LOGIN") st.monitor = null;
+      if (e.codigo === "SEM_LOGIN") { st.monitor = null; st.monitorErro = null; st.avisoLogin = e.message; desenhar(); return; }
       st.monitorErro = /Could not find|PGRST202|not find the function/i.test(e.message) ? "O monitoramento ainda não foi colocado no banco da nuvem." : e.message;
     }
     st.monitorEm = new Date();
     desenhar();
   }
 
-  // ------------------------------------------------------------ situação de cada empresa
-  function situacaoLoja(l) {
-    var p = l.paginas || {};
-    var equipe = maisRecente([p.painel && p.painel.ultimo, p.cozinha && p.cozinha.ultimo, p.entregador && p.entregador.ultimo]);
-    var tudo = maisRecente([equipe, p.cardapio && p.cardapio.ultimo, l.ultimo_pedido]);
-    if (!l.liberada) return { cor: "ruim", txt: "Suspensa" };
-    if (l.erros_abertos > 0) return { cor: "atencao", txt: "Com erro (" + l.erros_abertos + ")" };
-    if (horasDesde(equipe) < 24 || horasDesde(l.ultimo_pedido) < 24) return { cor: "bom", txt: "Funcionando hoje" };
-    if (horasDesde(tudo) < 24 * 7) return { cor: "meio", txt: "Pouco movimento" };
-    return { cor: "parado", txt: tudo ? "Parada há mais de 7 dias" : "Ainda sem registro" };
-  }
+  // ------------------------------------------------------------ situação de cada empresa (desenho em monitor-visual.js, o mesmo da Área RMD)
+  var V = window.RmdMonitorVisual;
+  function enderecoDa(slug) { var x = SITES.filter(function (s) { return s.loja === slug; })[0]; return x ? x.url : null; }
   var NOME_SIT = { ok: ["bom", "No ar"], lento: ["meio", "Lento"], fora: ["ruim", "FORA DO AR"], suspenso: ["ruim", "SUSPENSO"], desconhecido: ["parado", "Não conferido"] };
 
   // ------------------------------------------------------------ tela
@@ -131,28 +130,20 @@
       (s.motivo ? '<small>' + esc(s.motivo) + "</small>" : '<small>respondeu em ' + (s.ms / 1000).toFixed(1).replace(".", ",") + " s</small>") + "</div>" +
       '<span class="selo ' + n[0] + '">' + n[1] + "</span>" + (abrir ? '<a class="abrir" href="' + esc(abrir) + '" target="_blank" rel="noopener" aria-label="Abrir ' + esc(s.nome) + '">↗</a>' : "") + "</li>";
   }
-  function htmlLoja(l) {
-    var s = situacaoLoja(l), p = l.paginas || {};
-    var linha = function (k, nome) { var x = p[k] || {}; return "<li>" + nome + ": <b>" + (x.hoje || 0) + "</b> hoje · " + (x.semana || 0) + " na semana · " + esc(haQuanto(x.ultimo)) + "</li>"; };
-    var o = l.origens || {};
-    return '<article class="empresa ' + s.cor + '"><div class="emp-topo"><h3>' + esc(l.nome) + '</h3><span class="selo ' + s.cor + '">' + esc(s.txt) + "</span></div>" +
-      '<p class="emp-tipo">' + (l.vitrine ? "Coletivo · na vitrine do Pede Sul" : "Individual · sistema próprio") + (l.modo === "real" ? " · vendendo de verdade" : " · em teste") + (l.aberto === false ? " · marcada FECHADA" : "") + "</p>" +
-      "<ul>" + linha("cardapio", "📱 Clientes no cardápio") + linha("painel", "🖥️ Painel da loja") + linha("cozinha", "👨‍🍳 Cozinha") + linha("entregador", "🛵 Entregador") +
-      "<li>🧾 Pedidos: <b>" + (l.pedidos_hoje || 0) + "</b> hoje · " + (l.pedidos_semana || 0) + " na semana · último " + esc(haQuanto(l.ultimo_pedido)) + "</li>" +
-      (l.erros_abertos ? '<li class="txt-ruim">🛠️ ' + l.erros_abertos + " erro(s) em aberto · último " + esc(haQuanto(l.ultimo_erro)) + "</li>" : "") + "</ul>" +
-      ((o.proprio || o["pede-sul"]) ? '<p class="emp-tipo">Acessos da semana: ' + (o.proprio || 0) + " pelo endereço próprio · " + (o["pede-sul"] || 0) + " pelo Pede Sul</p>" : "") + "</article>";
-  }
   function desenhar() {
     var sites = st.sites || [];
     var probSites = sites.filter(function (s) { return s.situacao === "fora" || s.situacao === "suspenso"; });
     var lojas = (st.monitor && st.monitor.lojas) || [];
-    var probLojas = lojas.filter(function (l) { var c = situacaoLoja(l).cor; return c === "ruim" || c === "atencao"; });
-    var func = lojas.filter(function (l) { return situacaoLoja(l).cor === "bom"; }).length;
+    var inicio = st.monitor && st.monitor.inicio_horas;
+    var probLojas = lojas.filter(function (l) { var c = V.situacao(l).cor; return l.liberada && (c === "ruim" || c === "atencao"); });
+    var semUso = lojas.filter(function (l) { var a = V.avaliacaoTeste(l, inicio); return a && a.bloquear; });
+    var func = lojas.filter(function (l) { return V.situacao(l).cor === "bom"; }).length;
 
     var resumo = !st.sites ? '<div class="resumo parado">Conferindo os sistemas…</div>' :
-      (probSites.length || probLojas.length)
+      (probSites.length || probLojas.length || semUso.length)
         ? '<div class="resumo ruim"><b>⚠️ Atenção:</b> ' + [probSites.length ? probSites.length + " sistema(s) com problema: " + probSites.map(function (s) { return esc(s.nome); }).join(", ") : "",
-            probLojas.length ? probLojas.length + " empresa(s) com problema: " + probLojas.map(function (l) { return esc(l.nome); }).join(", ") : ""].filter(Boolean).join(" · ") + "</div>"
+            probLojas.length ? probLojas.length + " empresa(s) com problema: " + probLojas.map(function (l) { return esc(l.nome); }).join(", ") : "",
+            semUso.length ? semUso.length + " teste(s) grátis sem uso: " + semUso.map(function (l) { return esc(l.nome); }).join(", ") : ""].filter(Boolean).join(" · ") + "</div>"
         : '<div class="resumo bom"><b>✅ Tudo no ar.</b> ' + sites.length + " sistemas conferidos" + (st.monitor ? " · " + func + " de " + lojas.length + " empresas do Pede Sul funcionando hoje" : "") + ".</div>";
     $("#resumo").innerHTML = resumo;
 
@@ -167,16 +158,16 @@
       h = '<p class="sub">Para ver os acessos e a situação de cada empresa, entre com o mesmo login de desenvolvedor da Área RMD do Pede Sul.</p>' +
         '<form id="fLogin" class="login" autocomplete="on"><label>E-mail do desenvolvedor<input id="lEmail" type="email" autocomplete="username" required></label>' +
         '<label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>' +
-        '<button class="bt forte" type="submit">Entrar</button><p class="erro" id="lErro" role="alert"></p></form>';
+        '<button class="bt forte" type="submit">Entrar</button><p class="erro" id="lErro" role="alert">' + esc(st.avisoLogin || "") + '</p></form>';
     } else {
       h = (st.monitorErro ? '<div class="resumo ruim">' + esc(st.monitorErro) + "</div>" : "");
       if (st.monitor) {
-        var v = st.monitor.vitrine || {};
-        h += '<article class="empresa bom"><div class="emp-topo"><h3>🏖️ Vitrine do Pede Sul</h3><span class="selo meio">Coletivo</span></div><ul>' +
-          "<li>Aberta <b>" + (v.hoje || 0) + "</b> vez(es) hoje · " + (v.ontem || 0) + " ontem · " + (v.semana || 0) + " nos últimos 7 dias · última " + esc(haQuanto(v.ultimo)) + "</li></ul></article>";
-        var ordem = { ruim: 0, atencao: 1, parado: 2, meio: 3, bom: 4 };
-        h += lojas.slice().sort(function (a, b) { return ordem[situacaoLoja(a).cor] - ordem[situacaoLoja(b).cor] || a.nome.localeCompare(b.nome); }).map(htmlLoja).join("");
-        h += '<p class="nota">Conferido às ' + hora(st.monitorEm) + ". Conta só as páginas abertas e a quantidade de pedidos: sem nomes, telefones ou valores.</p>";
+        h += V.vitrine(st.monitor.vitrine);
+        h += V.ordenar(lojas, inicio).map(function (l) {
+          var end = enderecoDa(l.slug), si = end && (st.sites || []).filter(function (x) { return x.url === end; })[0];
+          return V.cartao(l, { inicioHoras: inicio, endereco: end, siteSituacao: si ? (NOME_SIT[si.situacao] || NOME_SIT.desconhecido)[1] : "", botoes: true });
+        }).join("");
+        h += '<p class="nota">Conferido às ' + hora(st.monitorEm) + ". " + esc(V.nota(inicio)) + "</p>";
       } else if (!st.monitorErro) h += '<p class="sub">Carregando…</p>';
       h += '<p class="nota"><button class="bt-link" type="button" id="btSair">Sair do login de desenvolvedor</button></p>';
     }
@@ -187,10 +178,22 @@
     if (ev.target.id !== "fLogin") return;
     ev.preventDefault();
     var b = ev.target.querySelector("button"); b.disabled = true; $("#lErro").textContent = "";
-    try { await auth("token?grant_type=password", { email: $("#lEmail").value.trim().toLowerCase(), password: $("#lSenha").value }); desenhar(); carregarEmpresas(); }
+    try { await auth("token?grant_type=password", { email: $("#lEmail").value.trim().toLowerCase(), password: $("#lSenha").value }); st.avisoLogin = null; desenhar(); carregarEmpresas(); }
     catch (e) { $("#lErro").textContent = e.message; b.disabled = false; }
   });
-  document.addEventListener("click", function (ev) {
+  document.addEventListener("click", async function (ev) {
+    var bt = ev.target.closest && ev.target.closest("[data-acao^='mon-']");
+    if (bt) {
+      var bloq = bt.dataset.acao === "mon-bloquear", nome = bt.dataset.nome;
+      var motivo = bloq ? prompt("Bloquear " + nome + "? O cardápio, o painel e as outras telas param de funcionar até você desbloquear. Motivo (aparece para a loja):", "Teste grátis encerrado: o sistema não foi usado.") : null;
+      if (bloq && motivo === null) return;
+      if (!bloq && !confirm("Desbloquear " + nome + "? As telas voltam a funcionar.")) return;
+      bt.disabled = true;
+      try { await rpc("pedesul_rmd_salvar_loja", { p_slug: bt.dataset.slug, d: bloq ? { liberada: false, motivo: motivo } : { liberada: true, motivo: "" } }); alert(nome + (bloq ? " bloqueada." : " desbloqueada.")); }
+      catch (e) { alert(e.message); bt.disabled = false; return; }
+      carregarEmpresas();
+      return;
+    }
     if (ev.target.id === "btSair") { gravar(CHAVE_SESSAO, null); st.monitor = null; st.monitorErro = null; desenhar(); }
     if (ev.target.id === "btAtualizar") { st.sites = null; desenhar(); conferirSites(); carregarEmpresas(); }
   });
