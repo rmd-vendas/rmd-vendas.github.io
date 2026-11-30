@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RMD Empresas</title>
+<meta name="description" content="App do Rinaldo: Vendas RMD e monitoramento das empresas e sistemas da RMD.">
+<meta name="theme-color" content="#10202e">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RMD Empresas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* RMD Empresas: a entrada do app do Rinaldo. Vendas RMD (para mostrar aos clientes) + Monitoramento (só dele). */
+:root {
+  --bg: #f3f5f7; --sup: #ffffff; --tx: #10202e; --tx2: #556572; --linha: #dbe2e8; --tinta: #10202e;
+  --acento: #e8542a; --acento-tx: #ffffff;
+  --bom: #1f8a4c; --bom-f: #e2f3e8; --meio: #a16207; --meio-f: #fdf3d7; --ruim: #c0262d; --ruim-f: #fde4e4; --parado: #6b7a86; --parado-f: #e9eef2;
+  --f-titulo: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0c1823; --sup: #142636; --tx: #eef2f5; --tx2: #a6b4bf; --linha: #24394b; --tinta: #0a141d; --acento: #ff7a52;
+  --bom: #4ccf7e; --bom-f: #12321f; --meio: #f0c24b; --meio-f: #3a2f10; --ruim: #ff7b7b; --ruim-f: #3d1517; --parado: #a6b4bf; --parado-f: #1d3041;
+  color-scheme: dark; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--tx); font-family: var(--f-texto); font-size: 16px; line-height: 1.5; min-height: 100vh; }
+.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.caixa-larga { max-width: 1080px; margin: 0 auto; }
+header { background: var(--tinta); color: #fff; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 22px; }
+header .caixa-larga { display: flex; align-items: center; gap: 12px; }
+header img { width: 44px; height: 44px; border-radius: 12px; }
+header h1 { font-family: var(--f-titulo); font-weight: 800; font-size: 24px; margin: 0; line-height: 1.1; }
+header p { margin: 0; color: #b8c6d1; font-size: 14px; }
+main { padding-block: 20px 60px; display: grid; gap: 26px; }
+h2 { font-family: var(--f-titulo); font-weight: 800; font-size: 21px; margin: 0; }
+.sub { color: var(--tx2); margin: 4px 0 0; font-size: 15px; }
+.nota { color: var(--tx2); font-size: 13px; margin: 10px 0 0; }
+.entradas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+.entrada { display: flex; gap: 14px; align-items: center; background: var(--sup); border: 1px solid var(--linha); border-radius: 18px; padding: 16px; color: var(--tx); text-decoration: none; min-width: 0; }
+.entrada .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; flex: none; background: var(--acento); }
+.entrada.mon .ic { background: #0e7c86; }
+.entrada b { font-family: var(--f-titulo); font-size: 19px; display: block; line-height: 1.15; }
+.entrada span { color: var(--tx2); font-size: 14px; }
+.resumo { border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+.resumo.bom { background: var(--bom-f); color: var(--tx); border: 1px solid var(--bom); }
+.resumo.ruim { background: var(--ruim-f); color: var(--tx); border: 1px solid var(--ruim); }
+.resumo.parado { background: var(--parado-f); color: var(--tx2); }
+.topo-sec { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+button, .bt { font: inherit; font-weight: 700; font-size: 15px; border-radius: 12px; padding: 10px 14px; cursor: pointer; border: 1px solid var(--linha); background: var(--sup); color: var(--tx); min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.bt.forte { background: var(--acento); color: var(--acento-tx); border-color: var(--acento); }
+.bt-link { border: 0; background: none; color: var(--tx2); text-decoration: underline; padding: 0; min-height: 0; font-weight: 600; font-size: 13px; }
+button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.grupo { font-family: var(--f-titulo); font-size: 17px; margin: 16px 0 8px; }
+.grupo small { font-family: var(--f-texto); font-weight: 500; color: var(--tx2); font-size: 13px; }
+.lista-sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.site { display: flex; align-items: center; gap: 10px; background: var(--sup); border: 1px solid var(--linha); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.ponto { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--parado); }
+.site.bom .ponto { background: var(--bom); } .site.meio .ponto { background: var(--meio); } .site.ruim .ponto { background: var(--ruim); }
+.site-txt { flex: 1; min-width: 0; display: grid; }
+.site-txt b { font-size: 15px; overflow-wrap: anywhere; }
+.site-txt small { color: var(--tx2); font-size: 13px; overflow-wrap: anywhere; }
+.selo { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; white-space: nowrap; flex: none; }
+.selo.bom { background: var(--bom-f); color: var(--bom); } .selo.meio, .selo.atencao { background: var(--meio-f); color: var(--meio); }
+.selo.ruim { background: var(--ruim-f); color: var(--ruim); } .selo.parado { background: var(--parado-f); color: var(--parado); }
+.abrir { color: var(--tx2); text-decoration: none; font-size: 18px; padding: 4px 6px; flex: none; }
+.empresas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.empresa { background: var(--sup); border: 1px solid var(--linha); border-left: 6px solid var(--parado); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+.empresa.bom { border-left-color: var(--bom); } .empresa.meio { border-left-color: var(--meio); } .empresa.atencao { border-left-color: #d97706; } .empresa.ruim { border-left-color: var(--ruim); }
+.emp-topo { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.emp-topo h3 { margin: 0; font-family: var(--f-titulo); font-size: 18px; }
+.emp-tipo { color: var(--tx2); font-size: 13px; margin: 2px 0 0; }
+.empresa ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.txt-ruim { color: var(--ruim); }
+.login { display: grid; gap: 10px; max-width: 420px; margin-top: 12px; }
+.login label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.login input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--sup); color: var(--tx); width: 100%; }
+.erro { color: var(--ruim); margin: 0; font-weight: 600; min-height: 1.2em; }
+@media (max-width: 480px) { header h1 { font-size: 21px; } .entrada b { font-size: 17px; } }
+</style>
+</head>
+<body>
+<header class="pad"><div class="caixa-larga">
+  <img src="icones/icone-192.png" alt="" width="44" height="44">
+  <div><h1>RMD Empresas</h1><p>Vendas e monitoramento dos sistemas da RMD</p></div>
+</div></header>
+
+<main class="pad"><div class="caixa-larga" style="display:grid;gap:26px">
+  <nav class="entradas" aria-label="Partes do app">
+    <a class="entrada" href="index.html"><span class="ic" aria-hidden="true">💼</span><span><b>Vendas RMD</b><span>Apresente e envie os sistemas aos clientes</span></span></a>
+    <a class="entrada mon" href="#monitor"><span class="ic" aria-hidden="true">📡</span><span><b>Monitoramento</b><span>Sistemas no ar, empresas funcionando e acessos</span></span></a>
+  </nav>
+
+  <section id="monitor" aria-labelledby="tMon">
+    <div class="topo-sec"><h2 id="tMon">Monitoramento</h2><button type="button" id="btAtualizar">↻ Atualizar</button></div>
+    <p class="sub">Atualiza sozinho a cada 1 minuto enquanto o app está aberto.</p>
+    <div id="resumo" style="margin-top:12px" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="tSites">
+    <h2 id="tSites">Sistemas no ar</h2>
+    <div id="sites"></div>
+  </section>
+
+  <section aria-labelledby="tEmp">
+    <h2 id="tEmp">Empresas do Pede Sul</h2>
+    <p class="sub">Coletivo (na vitrine do Pede Sul) e individuais (sistema próprio da loja), como a Êta Brownie.</p>
+    <div id="empresas" class="empresas"></div>
+  </section>
+</div></main>
+<script src="empresas-config.js"></script>
+<script src="empresas.js"></script>
+</body>
+</html>

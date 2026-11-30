@@ -36,6 +36,8 @@ header img { width: 44px; height: 44px; border-radius: 12px; }
 header h1 { font-family: var(--f-titulo); font-weight: 800; font-size: 24px; margin: 0; line-height: 1.1; }
 header p { margin: 0; color: #b8c6d1; font-size: 14px; }
 header .instalar { margin-left: auto; }
+header .voltar-emp { margin-left: auto; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 12px; padding: 8px 12px; }
+header .instalar:not([hidden]) + .voltar-emp { margin-left: 0; }
 main { padding-block: 22px 120px; display: grid; gap: 30px; }
 h2 { font-family: var(--f-titulo); font-weight: 800; font-size: 21px; margin: 0; }
 .sub { color: var(--tx2); margin: 4px 0 0; font-size: 15px; }
@@ -128,6 +130,8 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   <img src="icones/icone-192.png" alt="" width="44" height="44">
   <div><h1>Vendas RMD</h1><p>Apresente e envie os sistemas aos clientes</p></div>
   <button class="instalar" id="btInstalar" type="button" hidden>Instalar ícone</button>
+  <!-- RMD Empresas (30/11/2026): o Vendas RMD fica dentro do app RMD Empresas; este botão volta para o início dele -->
+  <a class="voltar-emp" id="voltarEmp" href="empresas.html" hidden>🏢 RMD Empresas</a>
 </div></header>
 
 <main class="pad"><div class="caixa-larga" style="display:grid;gap:30px">
@@ -442,5 +446,9 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
 })();
 </script>
+<script>/* RMD Empresas: o botão de voltar aparece só no app instalado ou vindo do início do RMD Empresas (o cliente não vê). */
+(function(){var v=document.getElementById("voltarEmp");if(!v)return;var app=false;
+try{app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true||/empresas\.html/.test(document.referrer);if(app)sessionStorage.setItem("rmd_empresas","1");else app=sessionStorage.getItem("rmd_empresas")==="1";}catch(e){}
+if(app)v.hidden=false;})();</script>
 </body>
 </html>
