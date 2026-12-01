@@ -112,6 +112,9 @@
       st.monitor = await rpc("pedesul_rmd_monitor"); st.monitorErro = null;
       // a lista dos erros em aberto, com o que aconteceu (01/12/2026: "só diz 2 erros, mas não diz o que é")
       try { st.monitor.erros = await rpc("pedesul_rmd_erros", { p_todos: false }); } catch (x) { st.monitor.erros = null; }
+      // prazos das lojas e links de proposta enviados (bloqueio automático, 01/12/2026)
+      try { var pz = await rpc("pedesul_rmd_prazos"); (st.monitor.lojas || []).forEach(function (l) { l.acesso_ate = pz[l.slug] || null; }); } catch (x) { /* sem prazos ainda */ }
+      try { st.links = await rpc("rmd_propostas_lista"); } catch (x) { st.links = null; }
     }
     catch (e) {
       if (e.codigo === "SEM_LOGIN") { st.monitor = null; st.monitorErro = null; st.avisoLogin = e.message; desenhar(); return; }
@@ -125,6 +128,25 @@
   var V = window.RmdMonitorVisual;
   function enderecoDa(slug) { var x = SITES.filter(function (s) { return s.loja === slug; })[0]; return x ? x.url : null; }
   var NOME_SIT = { ok: ["bom", "No ar"], lento: ["meio", "Lento"], fora: ["ruim", "FORA DO AR"], suspenso: ["ruim", "SUSPENSO"], desconhecido: ["parado", "Não conferido"] };
+
+  // ------------------------------------------------------------ links de proposta enviados pelo Vendas RMD (vencem sozinhos)
+  function htmlLinks() {
+    if (!st.links) return "";
+    var h = '<h3 style="margin:16px 0 6px">🔗 Links enviados aos clientes (' + st.links.length + ')</h3>' +
+      '<p class="sub" style="margin:0 0 6px;font-size:13px">Cada envio do Vendas RMD cria um link só daquele cliente. Depois do prazo ele para de abrir sozinho (o cliente vê "este link venceu" e o botão do seu WhatsApp).</p>';
+    if (!st.links.length) return h + '<p class="sub">Nenhum link enviado ainda.</p>';
+    return h + st.links.map(function (x) {
+      var vivo = new Date(x.vence_em).getTime() > Date.now();
+      var nomes = (x.itens || []).map(function (i) { return i.nome; }).join(", ");
+      return '<div style="border:1px solid var(--linha);border-left:5px solid ' + (vivo ? "var(--bom)" : "var(--parado)") + ';border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--sup)">' +
+        '<b>' + esc(x.cliente || "Cliente sem nome") + '</b> · <span style="font-size:14px">' + esc(nomes) + '</span>' +
+        '<div style="font-size:13px;color:var(--tx2)">Enviado ' + esc(V.dataHoraBr(x.criado_em)) + ' · ' +
+        (vivo ? '<b style="color:var(--bom)">vale até ' + esc(V.dataHoraBr(x.vence_em)) + ' (faltam ' + esc(V.faltam(x.vence_em)) + ')</b>' : '<b>venceu ' + esc(V.dataHoraBr(x.vence_em)) + '</b>') + '</div>' +
+        '<div style="font-size:13px">' + (x.aberturas ? '👀 O cliente abriu ' + x.aberturas + (x.aberturas === 1 ? ' vez' : ' vezes') + ' · última ' + esc(haQuanto(x.ultima_abertura)) : '👀 Ainda não abriu') + '</div>' +
+        '<div class="acoes-rel" style="margin-top:6px"><button type="button" class="bt" data-link="' + esc(x.codigo) + '" data-horas="168">+7 dias</button>' +
+        (vivo ? '<button type="button" class="bt" data-link="' + esc(x.codigo) + '" data-horas="0">Encerrar agora</button>' : '') + '</div></div>';
+    }).join("");
+  }
 
   // ------------------------------------------------------------ tela
   function htmlSite(s) {
@@ -174,7 +196,7 @@
         rel += V.relatorio(st.monitor) +
           '<div class="acoes-rel"><button type="button" class="bt forte" id="btEnviarRel">📤 Enviar relatório (WhatsApp)</button><button type="button" class="bt" id="btAtualizar2">↻ Atualizar agora</button></div>' +
           '<p class="nota">Conferido às ' + hora(st.monitorEm) + ". " + esc(V.nota(inicio)) + "</p>" +
-          V.errosHtml(st.monitor, { botoes: true });
+          V.errosHtml(st.monitor, { botoes: true }) + htmlLinks();
         h += V.vitrine(st.monitor.vitrine);
         h += V.ordenar(lojas, inicio).map(function (l) {
           var end = enderecoDa(l.slug), si = end && (st.sites || []).filter(function (x) { return x.url === end; })[0];
@@ -204,6 +226,15 @@
     catch (e) { $("#lErro").textContent = e.message; b.disabled = false; }
   });
   document.addEventListener("click", async function (ev) {
+    var lk = ev.target.closest && ev.target.closest("[data-link]");
+    if (lk) {
+      var h = Number(lk.dataset.horas);
+      if (!confirm(h ? "Dar mais 7 dias para este link (a contar de agora)?" : "Encerrar este link agora? O cliente não consegue mais abrir.")) return;
+      lk.disabled = true;
+      try { await rpc("rmd_proposta_prazo", { p_codigo: lk.dataset.link, p_horas: h }); } catch (e) { alert(e.message); lk.disabled = false; return; }
+      carregarEmpresas();
+      return;
+    }
     var ok = ev.target.closest && ev.target.closest("[data-acao='mon-erro-ok']");
     if (ok) {
       if (!confirm("Este erro já foi corrigido? Ele sai da lista. Se acontecer de novo, volta sozinho.")) return;

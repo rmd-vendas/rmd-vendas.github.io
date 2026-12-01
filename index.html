@@ -192,7 +192,11 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   <h3 id="envTitulo">Enviar ao cliente</h3>
   <label for="envNome">Nome do cliente (opcional)<input id="envNome" autocomplete="off" placeholder="Ex.: Maria"></label>
   <label for="envFone">WhatsApp do cliente (opcional)<input id="envFone" inputmode="tel" autocomplete="off" placeholder="(79) 9 9999-9999"></label>
+  <label for="envPrazo">⏳ O link vence em<select id="envPrazo">
+    <option value="24">24 horas</option><option value="48">2 dias</option><option value="72">3 dias</option><option value="120">5 dias</option><option value="168" selected>7 dias</option>
+  </select></label>
   <label for="envTexto">Mensagem<textarea id="envTexto"></textarea></label>
+  <p class="sub" style="margin:0;font-size:13px">Ao enviar, o sistema cria um link só deste cliente. Depois do prazo, o link para de abrir sozinho. Em "RMD Empresas" você vê se ele abriu e pode dar mais dias.</p>
   <div class="linha-bts">
     <button type="button" class="forte" id="envZap">WhatsApp</button>
     <button type="button" id="envOutro">Outro app</button>
@@ -232,6 +236,8 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="sistemas.js"></script>
+<script src="empresas-config.js"></script>
+<script src="prazo-links.js"></script>
 <script>
 (function () {
   "use strict";
@@ -396,34 +402,68 @@ footer { color: var(--tx2); font-size: 13px; text-align: center; }
   $("apQr").addEventListener("click", function () { mostrarQr(atual); });
 
   // envio
+  var NOME_PRAZO = { 24: "24 horas", 48: "2 dias", 72: "3 dias", 120: "5 dias", 168: "7 dias" };
   function montarTexto() {
     var nome = $("envNome").value.trim(), oi = nome ? "Olá, " + nome + "!" : "Olá!";
-    if (envio.length === 1) return oi + " " + envio[0].mensagem + "\n" + envio[0].url;
-    return oi + " Seguem os sistemas da RMD:\n" + envio.map(function (s) { return "• " + s.nome + ": " + s.url; }).join("\n");
+    var prazo = "\n\n⏳ Este link fica disponível por " + (NOME_PRAZO[$("envPrazo").value] || "7 dias") + ".";
+    if (envio.length === 1) return oi + " " + envio[0].mensagem + "\n" + envio[0].url + prazo;
+    return oi + " Seguem os sistemas da RMD:\n" + envio.map(function (s) { return "• " + s.nome + ": " + s.url; }).join("\n") + prazo;
   }
+  // Link com prazo (01/12/2026): na hora de enviar, cria o link só deste cliente e troca os endereços da mensagem por ele.
+  var linkFeito = null; // { chave, texto } para não criar dois links se tocar em WhatsApp e depois em Copiar
+  async function textoComPrazo() {
+    var t = $("envTexto").value, horas = Number($("envPrazo").value) || 168, nome = $("envNome").value.trim();
+    var chave = envio.map(function (s) { return s.url; }).join("|") + "#" + horas + "#" + nome + "#" + t;
+    if (linkFeito && linkFeito.chave === chave) return linkFeito.texto;
+    $("envMsg").textContent = "Criando o link com prazo…";
+    var r = await window.RmdLinks.criar(envio, nome, horas);
+    var novo = t;
+    envio.forEach(function (s, i) { novo = novo.split(s.url).join(r.link(i)); });
+    linkFeito = { chave: chave, texto: novo, vence: r.vence_em };
+    return novo;
+  }
+  function falhaPrazo(e) {
+    $("envMsg").innerHTML = e && e.codigo === "SEM_LOGIN"
+      ? "🔒 " + e.message + ' <a href="empresas.html#acessos">Entrar agora</a>'
+      : "Não deu para criar o link com prazo: " + (e && e.message || "tente de novo") + ".";
+  }
+  function vence() { if (!linkFeito || !linkFeito.vence) return ""; var d = new Date(linkFeito.vence); return " O link vence em " + ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " às " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + "."; }
   function abrirEnvio(lista) {
     envio = lista.filter(Boolean); if (!envio.length) return;
+    linkFeito = null;
     $("envTitulo").textContent = envio.length === 1 ? "Enviar " + envio[0].nome : "Enviar " + envio.length + " sistemas";
     $("envTexto").value = montarTexto(); $("envMsg").textContent = "";
     $("envOutro").hidden = !navigator.share;
     $("janEnviar").hidden = false; $("envNome").focus();
   }
   $("envNome").addEventListener("input", function () { $("envTexto").value = montarTexto(); });
-  $("envZap").addEventListener("click", function () {
+  $("envPrazo").addEventListener("change", function () { $("envTexto").value = montarTexto(); });
+  $("envZap").addEventListener("click", async function () {
     var fone = $("envFone").value.replace(/\D/g, "");
     if (fone && fone.length <= 11) fone = "55" + fone;
-    var url = "https://wa.me/" + (fone.length >= 12 ? fone : "") + "?text=" + encodeURIComponent($("envTexto").value);
-    window.open(url, "_blank", "noopener");
-    $("envMsg").textContent = "Abrindo o WhatsApp: confira e toque em enviar lá.";
+    // a janela abre já no toque (senão o navegador bloqueia) e recebe o endereço quando o link estiver pronto
+    var jan = window.open("", "_blank");
+    var t;
+    try { t = await textoComPrazo(); } catch (e) { if (jan) jan.close(); falhaPrazo(e); return; }
+    var url = "https://wa.me/" + (fone.length >= 12 ? fone : "") + "?text=" + encodeURIComponent(t);
+    if (jan) { try { jan.opener = null; } catch (e) { /* segue */ } jan.location.href = url; } else location.href = url;
+    $("envMsg").textContent = "Abrindo o WhatsApp: confira e toque em enviar lá." + vence();
   });
-  $("envOutro").addEventListener("click", function () {
-    var t = $("envTexto").value;
-    navigator.share({ title: envio.length === 1 ? envio[0].nome : "Sistemas da RMD", text: t }).catch(function () {});
+  $("envOutro").addEventListener("click", async function () {
+    var t;
+    try { t = await textoComPrazo(); } catch (e) { falhaPrazo(e); return; }
+    $("envMsg").textContent = "Link com prazo criado." + vence();
+    navigator.share({ title: envio.length === 1 ? envio[0].nome : "Sistemas da RMD", text: t }).catch(function () {
+      $("envTexto").value = t; $("envMsg").textContent = "Link com prazo criado e colocado na mensagem: toque em Outro app de novo." + vence();
+    });
   });
-  $("envCopiar").addEventListener("click", function () {
-    var t = $("envTexto").value;
-    function selecionar() { $("envTexto").select(); $("envMsg").textContent = "Texto selecionado: copie."; }
-    try { navigator.clipboard.writeText(t).then(function () { $("envMsg").textContent = "Texto copiado."; }, selecionar); } catch (e) { selecionar(); }
+  $("envCopiar").addEventListener("click", async function () {
+    var t;
+    try { t = await textoComPrazo(); } catch (e) { falhaPrazo(e); return; }
+    $("envTexto").value = t; // a mensagem na tela passa a ter o link com prazo
+    linkFeito.chave = envio.map(function (s) { return s.url; }).join("|") + "#" + (Number($("envPrazo").value) || 168) + "#" + $("envNome").value.trim() + "#" + t;
+    function selecionar() { $("envTexto").select(); $("envMsg").textContent = "Texto selecionado: copie." + vence(); }
+    try { navigator.clipboard.writeText(t).then(function () { $("envMsg").textContent = "Texto copiado com o link com prazo." + vence(); }, selecionar); } catch (e) { selecionar(); }
   });
   $("envFechar").addEventListener("click", function () { $("janEnviar").hidden = true; });
 
