@@ -108,7 +108,11 @@
   }
   async function carregarEmpresas() {
     if (!ler(CHAVE_SESSAO)) { st.monitor = null; desenhar(); return; }
-    try { st.monitor = await rpc("pedesul_rmd_monitor"); st.monitorErro = null; }
+    try {
+      st.monitor = await rpc("pedesul_rmd_monitor"); st.monitorErro = null;
+      // a lista dos erros em aberto, com o que aconteceu (01/12/2026: "só diz 2 erros, mas não diz o que é")
+      try { st.monitor.erros = await rpc("pedesul_rmd_erros", { p_todos: false }); } catch (x) { st.monitor.erros = null; }
+    }
     catch (e) {
       if (e.codigo === "SEM_LOGIN") { st.monitor = null; st.monitorErro = null; st.avisoLogin = e.message; desenhar(); return; }
       st.monitorErro = /Could not find|PGRST202|not find the function/i.test(e.message) ? "O monitoramento ainda não foi colocado no banco da nuvem." : e.message;
@@ -169,11 +173,12 @@
       if (st.monitor) {
         rel += V.relatorio(st.monitor) +
           '<div class="acoes-rel"><button type="button" class="bt forte" id="btEnviarRel">📤 Enviar relatório (WhatsApp)</button><button type="button" class="bt" id="btAtualizar2">↻ Atualizar agora</button></div>' +
-          '<p class="nota">Conferido às ' + hora(st.monitorEm) + ". " + esc(V.nota(inicio)) + "</p>";
+          '<p class="nota">Conferido às ' + hora(st.monitorEm) + ". " + esc(V.nota(inicio)) + "</p>" +
+          V.errosHtml(st.monitor, { botoes: true });
         h += V.vitrine(st.monitor.vitrine);
         h += V.ordenar(lojas, inicio).map(function (l) {
           var end = enderecoDa(l.slug), si = end && (st.sites || []).filter(function (x) { return x.url === end; })[0];
-          return V.cartao(l, { inicioHoras: inicio, endereco: end, siteSituacao: si ? (NOME_SIT[si.situacao] || NOME_SIT.desconhecido)[1] : "", botoes: true });
+          return V.cartao(l, { inicioHoras: inicio, endereco: end, siteSituacao: si ? (NOME_SIT[si.situacao] || NOME_SIT.desconhecido)[1] : "", botoes: true, erros: st.monitor.erros });
         }).join("");
       } else if (!st.monitorErro) rel += '<p class="sub">Carregando o relatório…</p>';
       h += '<p class="nota">Entrado como ' + esc((ler(CHAVE_SESSAO) || {}).email || "desenvolvedor") + ' · <button class="bt-link" type="button" id="btSair">Sair</button></p>';
@@ -199,6 +204,15 @@
     catch (e) { $("#lErro").textContent = e.message; b.disabled = false; }
   });
   document.addEventListener("click", async function (ev) {
+    var ok = ev.target.closest && ev.target.closest("[data-acao='mon-erro-ok']");
+    if (ok) {
+      if (!confirm("Este erro já foi corrigido? Ele sai da lista. Se acontecer de novo, volta sozinho.")) return;
+      ok.disabled = true;
+      try { await rpc("pedesul_rmd_erro_resolvido", { p_id: Number(ok.dataset.id), p_resolvido: true }); }
+      catch (e) { alert(e.message); ok.disabled = false; return; }
+      carregarEmpresas();
+      return;
+    }
     var bt = ev.target.closest && ev.target.closest("[data-acao^='mon-']");
     if (bt) {
       var bloq = bt.dataset.acao === "mon-bloquear", nome = bt.dataset.nome;
