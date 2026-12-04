@@ -84,6 +84,15 @@ button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { 
 .cx-login h3 { margin: 0 0 4px; font-family: var(--f-titulo); font-size: 19px; }
 .acoes-rel { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .erro { color: var(--ruim); margin: 0; font-weight: 600; min-height: 1.2em; }
+/* testes e liberações dos aplicativos (04/12/2026) */
+.lic-form-novo { display: grid; gap: 10px; background: var(--sup); border: 1px solid var(--linha); border-radius: 16px; padding: 14px; margin-top: 12px; }
+.lic-linha { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.lic-form-novo label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.lic-form-novo input, .lic-form-novo select { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--fundo, var(--sup)); color: var(--tx); width: 100%; min-height: 44px; }
+.lic-card { background: var(--sup); border: 1px solid var(--linha); border-left: 6px solid var(--parado); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
+.lic-card.bom { border-left-color: var(--bom); } .lic-card.meio { border-left-color: var(--meio); } .lic-card.ruim { border-left-color: var(--ruim); }
+.lic-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lic-info { font-size: 14px; color: var(--tx2); margin-top: 3px; overflow-wrap: anywhere; }
 @media (max-width: 480px) { header h1 { font-size: 21px; } .entrada b { font-size: 17px; } }
 </style>
 </head>
@@ -97,6 +106,7 @@ button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { 
   <nav class="entradas" aria-label="Partes do app">
     <a class="entrada" href="index.html"><span class="ic" aria-hidden="true">💼</span><span><b>Vendas RMD</b><span>Apresente e envie os sistemas aos clientes</span></span></a>
     <a class="entrada mon" href="#acessos"><span class="ic" aria-hidden="true">📡</span><span><b>Monitoramento</b><span>Sistemas no ar, empresas funcionando e acessos</span></span></a>
+    <a class="entrada" href="#testes"><span class="ic" aria-hidden="true">🧪</span><span><b>Testes e liberações</b><span>Teste grátis com prazo, liberar quem pagou e bloquear</span></span></a>
   </nav>
 
   <section id="monitor" aria-labelledby="tMon">
@@ -109,6 +119,12 @@ button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { 
     <h2 id="tAc">📊 Relatório de acessos</h2>
     <p class="sub">Quantas pessoas entraram em cada empresa, os pedidos e se a própria loja está usando o sistema.</p>
     <div id="relatorio" style="margin-top:12px"></div>
+  </section>
+
+  <section id="testes" aria-labelledby="tLic">
+    <h2 id="tLic">🧪 Testes e liberações dos aplicativos</h2>
+    <p class="sub">Mande um teste grátis com prazo. Quando acabar, o aplicativo do cliente fica parado até você liberar (pagou) aqui.</p>
+    <div id="licencas" style="margin-top:8px"></div>
   </section>
 
   <section aria-labelledby="tEmp">
@@ -125,5 +141,7 @@ button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { 
 <script src="empresas-config.js"></script>
 <script src="monitor-visual.js"></script>
 <script src="empresas.js"></script>
+<script src="prazo-links.js"></script>
+<script src="licencas-apps.js"></script>
 </body>
 </html>

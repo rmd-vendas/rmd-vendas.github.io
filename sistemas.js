@@ -100,6 +100,14 @@ window.RMD_SISTEMAS = [
     videos: []
   },
   {
+    id: "orcavidros", nome: "RMD Orça-Vidros", para: "Vidraçarias", ramo: "Obras e casa",
+    frase: "Orçamento de vidros com desenho de cada peça, cortes, peso e roldanas, manutenção, ordem de serviço e recibo. A partir de R$ 39,90 por mês.",
+    url: "https://rmd-vendas.github.io/p/orcavidros.html", pagina: "p/orcavidros.html",
+    cor: "#0ea5c6", sigla: "OV",
+    mensagem: "Conheça o RMD Orça-Vidros: orçamento de vidros com desenho de cada peça, no celular e no computador. Teste grátis por 7 dias.",
+    videos: []
+  },
+  {
     id: "automacao", nome: "RMD Automação", para: "Casas e escritórios", ramo: "Obras e casa",
     frase: "Os aparelhos da casa num painel só, no celular, no tablet ou no computador. Pacotes a partir de R$ 1.490.",
     url: "https://rmd-vendas.github.io/p/automacao.html", pagina: "p/automacao.html",

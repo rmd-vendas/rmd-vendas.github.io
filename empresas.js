@@ -222,7 +222,7 @@
     ev.preventDefault();
     var b = ev.target.querySelector("button"); b.disabled = true; $("#lErro").textContent = "";
     var email = $("#lEmail").value.trim().toLowerCase();
-    try { await auth("token?grant_type=password", { email: email, password: $("#lSenha").value }); gravar("rmdempresas_email", email); st.avisoLogin = null; desenhar(); carregarEmpresas(); }
+    try { await auth("token?grant_type=password", { email: email, password: $("#lSenha").value }); gravar("rmdempresas_email", email); st.avisoLogin = null; desenhar(); carregarEmpresas(); if (window.RmdLicencas) window.RmdLicencas.carregar(); }
     catch (e) { $("#lErro").textContent = e.message; b.disabled = false; }
   });
   document.addEventListener("click", async function (ev) {
@@ -256,7 +256,7 @@
       carregarEmpresas();
       return;
     }
-    if (ev.target.id === "btSair") { gravar(CHAVE_SESSAO, null); st.monitor = null; st.monitorErro = null; desenhar(); }
+    if (ev.target.id === "btSair") { gravar(CHAVE_SESSAO, null); st.monitor = null; st.monitorErro = null; desenhar(); if (window.RmdLicencas) window.RmdLicencas.carregar(); }
     if (ev.target.id === "btEnviarRel") { enviarRelatorio(); return; }
     if (ev.target.id === "btAtualizar" || ev.target.id === "btAtualizar2") { st.sites = null; desenhar(); conferirSites(); carregarEmpresas(); }
   });
