@@ -109,7 +109,7 @@ window.RMD_SISTEMAS = [
   },
   {
     id: "redevidro", nome: "RMD Rede Vidro", para: "Têmperas e distribuidoras", ramo: "Obras e casa",
-    frase: "Portal das têmperas, distribuidoras e fornecedores de alumínio: avisos na tela dos vidraceiros, pedidos de corte e chat. A partir de R$ 149,90 por mês.",
+    frase: "Portal das têmperas, distribuidoras e fornecedores de alumínio: avisos na tela dos vidraceiros, pedidos de corte e atendimento com equipe. A partir de R$ 129,90 por mês.",
     url: "https://rmd-vendas.github.io/p/redevidro.html", pagina: "p/redevidro.html",
     cor: "#14b8a6", sigla: "RV",
     mensagem: "Conheça a RMD Rede Vidro: sua têmpera ou distribuidora ligada aos vidraceiros, com avisos, pedidos de corte e chat. Teste grátis por 15 dias.",
