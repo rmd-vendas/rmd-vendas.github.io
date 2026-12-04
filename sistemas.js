@@ -105,15 +105,19 @@ window.RMD_SISTEMAS = [
     url: "https://rmd-vendas.github.io/p/orcavidros.html", pagina: "p/orcavidros.html",
     cor: "#0ea5c6", sigla: "OV",
     mensagem: "Conheça o RMD Orça-Vidros: orçamento de vidros com desenho de cada peça, no celular e no computador. Teste grátis por 7 dias.",
-    videos: []
+    videos: [
+      { titulo: "Orça-Vidros: apresentação para vidraceiros", arquivo: "orcavidros_apresentacao.mp4", deitado: "orcavidros_apresentacao_deitado.mp4", min: "1:47" }
+    ]
   },
   {
     id: "redevidro", nome: "RMD Rede Vidro", para: "Têmperas e distribuidoras", ramo: "Obras e casa",
     frase: "Portal das têmperas, distribuidoras e fornecedores de alumínio: avisos na tela dos vidraceiros, pedidos de corte e atendimento com equipe. A partir de R$ 129,90 por mês.",
     url: "https://rmd-vendas.github.io/p/redevidro.html", pagina: "p/redevidro.html",
     cor: "#14b8a6", sigla: "RV",
-    mensagem: "Conheça a RMD Rede Vidro: sua têmpera ou distribuidora ligada aos vidraceiros, com avisos, pedidos de corte e chat. Teste grátis por 15 dias.",
-    videos: []
+    mensagem: "Conheça a RMD Rede Vidro: sua têmpera ou distribuidora ligada aos vidraceiros, com avisos, pedidos de corte e atendimento com equipe. Teste grátis por 15 dias.",
+    videos: [
+      { titulo: "Rede Vidro: apresentação para têmperas e distribuidoras", arquivo: "redevidro_apresentacao.mp4", deitado: "redevidro_apresentacao_deitado.mp4", min: "1:49" }
+    ]
   },
   {
     id: "automacao", nome: "RMD Automação", para: "Casas e escritórios", ramo: "Obras e casa",
