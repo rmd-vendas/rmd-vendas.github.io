@@ -106,7 +106,7 @@ window.RMD_SISTEMAS = [
     cor: "#0ea5c6", sigla: "OV",
     mensagem: "Conheça o RMD Orça-Vidros: orçamento de vidros com desenho de cada peça, no celular e no computador. Teste grátis por 7 dias.",
     videos: [
-      { titulo: "Orça-Vidros: apresentação para vidraceiros", arquivo: "orcavidros_apresentacao.mp4", deitado: "orcavidros_apresentacao_deitado.mp4", min: "1:47" }
+      { titulo: "Orça-Vidros: apresentação para vidraceiros", arquivo: "orcavidros_apresentacao.mp4", deitado: "orcavidros_apresentacao_deitado.mp4", min: "1:32" }
     ]
   },
   {
@@ -116,7 +116,7 @@ window.RMD_SISTEMAS = [
     cor: "#14b8a6", sigla: "RV",
     mensagem: "Conheça a RMD Rede Vidro: sua têmpera ou distribuidora ligada aos vidraceiros, com avisos, pedidos de corte e atendimento com equipe. Teste grátis por 15 dias.",
     videos: [
-      { titulo: "Rede Vidro: apresentação para têmperas e distribuidoras", arquivo: "redevidro_apresentacao.mp4", deitado: "redevidro_apresentacao_deitado.mp4", min: "1:49" }
+      { titulo: "Rede Vidro: apresentação para têmperas e distribuidoras", arquivo: "redevidro_apresentacao.mp4", deitado: "redevidro_apresentacao_deitado.mp4", min: "1:44" }
     ]
   },
   {
