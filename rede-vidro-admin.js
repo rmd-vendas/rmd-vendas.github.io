@@ -8,6 +8,7 @@
 (function () {
   "use strict";
   var PORTAL = "https://rmd-estudo.github.io/estudo-estatistico/rede-vidro/";
+  var SENHA_INICIAL = "1234"; /* a mesma do banco: rede_empresa_criar e rede_empresa_senha_inicial (06/12/2026) */
   var TIPOS = { tempera: "Têmpera", distribuidora: "Distribuidora de vidros", aluminio: "Fornecedor de alumínio", outro: "Outro fornecedor" };
   var st = { lista: null, erro: null };
   function $(s) { return document.querySelector(s); }
@@ -26,7 +27,7 @@
   function mensagem(f) {
     var prazo = f.situacao === "teste" ? "Seu teste grátis vale até " + dataBr(f.ate) + "." : (f.ate ? "Liberado até " + dataBr(f.ate) + "." : "Liberado.");
     return "Olá! Aqui está o acesso da " + f.nome + " ao portal da RMD Rede Vidro: avisos e promoções que aparecem na tela dos vidraceiros, pedidos de corte direto do orçamento deles e chat.\n\n" + prazo + "\n\n" +
-      "Portal: " + PORTAL + "\nCódigo da empresa: " + f.codigo + "\nA senha inicial eu te passo em seguida; no primeiro acesso o portal pede para trocar.\n\n" +
+      "Portal: " + PORTAL + "\nCódigo da empresa: " + f.codigo + "\nSenha inicial: " + SENHA_INICIAL + " (no primeiro acesso o portal pede para trocar por uma senha sua).\n\n" +
       "Para ficar com o ícone: abra no Chrome, toque nos 3 pontinhos ⋮ e em \"Instalar app\".\n\nQualquer dúvida, é só chamar. RMD Tecnologia";
   }
   function zap(fone, txt) {
@@ -48,7 +49,7 @@
     var uso = f.ultimo_login ? "🖥️ Entrou " + f.logins + (f.logins === 1 ? " vez" : " vezes") + " · última em " + dataHora(f.ultimo_login) : "🖥️ Ainda não entrou no portal";
     return '<div class="lic-card ' + s[0] + '"><div class="lic-top"><b>' + esc(f.nome) + '</b><span class="selo ' + s[0] + '">' + s[1] + '</span></div>' +
       '<div class="lic-info">' + esc(TIPOS[f.tipo] || f.tipo) + (f.cidade ? ' · ' + esc(f.cidade) + (f.uf ? '–' + esc(f.uf) : '') : '') + ' · código <b>' + esc(f.codigo) + '</b>' + (f.fone ? ' · ' + esc(f.fone) : '') + '</div>' +
-      '<div class="lic-info">' + esc(prazo) + (f.motivo ? ' · ' + esc(f.motivo) : '') + (f.senha_inicial ? ' · 🔒 ainda com a senha inicial' : '') + '</div>' +
+      '<div class="lic-info">' + esc(prazo) + (f.motivo ? ' · ' + esc(f.motivo) : '') + (f.senha_inicial ? ' · 🔒 ainda com a senha inicial (<b>' + SENHA_INICIAL + '</b>)' : '') + '</div>' +
       '<div class="lic-info">' + uso + '</div>' +
       '<div class="lic-info">📋 ' + f.pedidos + ' pedido(s), ' + f.pedidos_mes + ' nos últimos 30 dias · 📣 ' + f.avisos + ' aviso(s) no ar, ' + f.vistos + ' visualizações · 💬 ' + f.conversas + ' conversa(s)</div>' +
       '<div class="acoes-rel" style="margin-top:8px">' +
@@ -101,7 +102,7 @@
     if (acao === "senha") {
       if (!confirm("A " + f.nome + " esqueceu a senha? A senha volta para a inicial e o portal pede para trocar no próximo acesso.")) return;
       bt.disabled = true;
-      try { await rpc("rede_empresa_senha_inicial", { p_codigo: f.codigo }); alert("Pronto: a senha voltou para a inicial. Passe para a empresa por ligação ou mensagem."); } catch (e) { alert(e.message); }
+      try { await rpc("rede_empresa_senha_inicial", { p_codigo: f.codigo }); alert("Pronto: a senha voltou para a inicial: " + SENHA_INICIAL + ". Passe para a empresa por ligação ou mensagem. No próximo acesso o portal pede para trocar."); } catch (e) { alert(e.message); }
       bt.disabled = false; carregar(); return;
     }
     if (acao === "mais7") { if (!confirm("Dar mais 7 dias de teste para " + f.nome + "?")) return; d = { situacao: "teste", mais_dias: 7 }; }
