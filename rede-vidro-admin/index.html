@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RMD Rede Vidro · Administrador</title>
+<meta name="description" content="Área do administrador da RMD Rede Vidro: cadastrar fábricas, liberar o acesso, dar teste grátis e bloquear.">
+<meta name="theme-color" content="#0b1a30">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rede Vidro ADM">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Mesmo visual do RMD Empresas (copiado de empresas.html em 06/12/2026), com a cor da Rede Vidro. */
+/* RMD Empresas: a entrada do app do Rinaldo. Vendas RMD (para mostrar aos clientes) + Monitoramento (só dele). */
+:root {
+  --bg: #f3f5f7; --sup: #ffffff; --tx: #10202e; --tx2: #556572; --linha: #dbe2e8; --tinta: #10202e;
+  --acento: #e8542a; --acento-tx: #ffffff;
+  --bom: #1f8a4c; --bom-f: #e2f3e8; --meio: #a16207; --meio-f: #fdf3d7; --ruim: #c0262d; --ruim-f: #fde4e4; --parado: #6b7a86; --parado-f: #e9eef2;
+  --f-titulo: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-texto: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0c1823; --sup: #142636; --tx: #eef2f5; --tx2: #a6b4bf; --linha: #24394b; --tinta: #0a141d; --acento: #ff7a52;
+  --bom: #4ccf7e; --bom-f: #12321f; --meio: #f0c24b; --meio-f: #3a2f10; --ruim: #ff7b7b; --ruim-f: #3d1517; --parado: #a6b4bf; --parado-f: #1d3041;
+  color-scheme: dark; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--tx); font-family: var(--f-texto); font-size: 16px; line-height: 1.5; min-height: 100vh; }
+.pad { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.caixa-larga { max-width: 1080px; margin: 0 auto; }
+header { background: var(--tinta); color: #fff; padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 22px; }
+header .caixa-larga { display: flex; align-items: center; gap: 12px; }
+header img { width: 44px; height: 44px; border-radius: 12px; }
+header h1 { font-family: var(--f-titulo); font-weight: 800; font-size: 24px; margin: 0; line-height: 1.1; }
+header p { margin: 0; color: #b8c6d1; font-size: 14px; }
+main { padding-block: 20px 60px; display: grid; gap: 26px; }
+h2 { font-family: var(--f-titulo); font-weight: 800; font-size: 21px; margin: 0; }
+.sub { color: var(--tx2); margin: 4px 0 0; font-size: 15px; }
+.nota { color: var(--tx2); font-size: 13px; margin: 10px 0 0; }
+.entradas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+.entrada { display: flex; gap: 14px; align-items: center; background: var(--sup); border: 1px solid var(--linha); border-radius: 18px; padding: 16px; color: var(--tx); text-decoration: none; min-width: 0; }
+.entrada .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; flex: none; background: var(--acento); }
+.entrada.mon .ic { background: #0e7c86; }
+.entrada b { font-family: var(--f-titulo); font-size: 19px; display: block; line-height: 1.15; }
+.entrada span { color: var(--tx2); font-size: 14px; }
+.resumo { border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+.resumo.bom { background: var(--bom-f); color: var(--tx); border: 1px solid var(--bom); }
+.resumo.ruim { background: var(--ruim-f); color: var(--tx); border: 1px solid var(--ruim); }
+.resumo.parado { background: var(--parado-f); color: var(--tx2); }
+.topo-sec { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+button, .bt { font: inherit; font-weight: 700; font-size: 15px; border-radius: 12px; padding: 10px 14px; cursor: pointer; border: 1px solid var(--linha); background: var(--sup); color: var(--tx); min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.bt.forte { background: var(--acento); color: var(--acento-tx); border-color: var(--acento); }
+.bt-link { border: 0; background: none; color: var(--tx2); text-decoration: underline; padding: 0; min-height: 0; font-weight: 600; font-size: 13px; }
+button:focus-visible, .bt:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.grupo { font-family: var(--f-titulo); font-size: 17px; margin: 16px 0 8px; }
+.grupo small { font-family: var(--f-texto); font-weight: 500; color: var(--tx2); font-size: 13px; }
+.lista-sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.site { display: flex; align-items: center; gap: 10px; background: var(--sup); border: 1px solid var(--linha); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.ponto { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--parado); }
+.site.bom .ponto { background: var(--bom); } .site.meio .ponto { background: var(--meio); } .site.ruim .ponto { background: var(--ruim); }
+.site-txt { flex: 1; min-width: 0; display: grid; }
+.site-txt b { font-size: 15px; overflow-wrap: anywhere; }
+.site-txt small { color: var(--tx2); font-size: 13px; overflow-wrap: anywhere; }
+.selo { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; white-space: nowrap; flex: none; }
+.selo.bom { background: var(--bom-f); color: var(--bom); } .selo.meio, .selo.atencao { background: var(--meio-f); color: var(--meio); }
+.selo.ruim { background: var(--ruim-f); color: var(--ruim); } .selo.parado { background: var(--parado-f); color: var(--parado); }
+.abrir { color: var(--tx2); text-decoration: none; font-size: 18px; padding: 4px 6px; flex: none; }
+.empresas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.empresa { background: var(--sup); border: 1px solid var(--linha); border-left: 6px solid var(--parado); border-radius: 16px; padding: 14px 16px; min-width: 0; }
+.empresa.bom { border-left-color: var(--bom); } .empresa.meio { border-left-color: var(--meio); } .empresa.atencao { border-left-color: #d97706; } .empresa.ruim { border-left-color: var(--ruim); }
+.emp-topo { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.emp-topo h3 { margin: 0; font-family: var(--f-titulo); font-size: 18px; }
+.emp-tipo { color: var(--tx2); font-size: 13px; margin: 2px 0 0; }
+.empresa ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.txt-ruim { color: var(--ruim); }
+.login { display: grid; gap: 10px; max-width: 420px; margin-top: 12px; }
+.login label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.login input { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--sup); color: var(--tx); width: 100%; }
+.cx-login { background: var(--sup); border: 2px solid var(--acento); border-radius: 18px; padding: 16px; }
+.cx-login h3 { margin: 0 0 4px; font-family: var(--f-titulo); font-size: 19px; }
+.acoes-rel { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.erro { color: var(--ruim); margin: 0; font-weight: 600; min-height: 1.2em; }
+/* testes e liberações dos aplicativos (04/12/2026) */
+.lic-form-novo { display: grid; gap: 10px; background: var(--sup); border: 1px solid var(--linha); border-radius: 16px; padding: 14px; margin-top: 12px; }
+.lic-linha { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.lic-form-novo label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.lic-form-novo input, .lic-form-novo select { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--fundo, var(--sup)); color: var(--tx); width: 100%; min-height: 44px; }
+.lic-card { background: var(--sup); border: 1px solid var(--linha); border-left: 6px solid var(--parado); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
+.lic-card.bom { border-left-color: var(--bom); } .lic-card.meio { border-left-color: var(--meio); } .lic-card.ruim { border-left-color: var(--ruim); }
+.lic-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lic-info { font-size: 14px; color: var(--tx2); margin-top: 3px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { header h1 { font-size: 21px; } .entrada b { font-size: 17px; } }
+/* Rede Vidro ADM */
+:root { --tinta: #0b1a30; --acento: #e0a21b; --acento-tx: #10202e; }
+@media (prefers-color-scheme: dark) { :root { --tinta: #07111f; --acento: #f5b428; } }
+.cx-login .sub { margin-bottom: 4px; }
+.links-rodape { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="pad"><div class="caixa-larga">
+  <img src="icones/icone-192.png" alt="" width="44" height="44">
+  <div><h1>Rede Vidro · Administrador</h1><p>Liberar o acesso das fábricas, têmperas e distribuidoras</p></div>
+</div></header>
+
+<main class="pad"><div class="caixa-larga" style="display:grid;gap:22px">
+  <section id="entrada" aria-labelledby="tEnt"></section>
+
+  <section aria-labelledby="tRede">
+    <h2 id="tRede">🏭 Fábricas e distribuidoras</h2>
+    <p class="sub">Cadastre a empresa, mande o acesso pelo WhatsApp e libere quando pagar. Bloqueada ou vencida, ela some da rede até você liberar de novo.</p>
+    <div id="redeVidro" style="margin-top:8px"></div>
+  </section>
+
+  <nav class="links-rodape" aria-label="Outros endereços">
+    <a class="bt" href="https://rmd-estudo.github.io/estudo-estatistico/rede-vidro/" target="_blank" rel="noopener">🔗 Abrir o portal das fábricas</a>
+    <a class="bt" href="../empresas.html">📡 RMD Empresas</a>
+  </nav>
+  <p class="nota">Só a conta de desenvolvedor RMD consegue ver e mudar estas informações. O servidor confere isso em cada ação.</p>
+</div></main>
+
+<script src="../empresas-config.js"></script>
+<script src="../prazo-links.js"></script>
+<script>
+/* Entrada do administrador (06/12/2026): mesmo e-mail e senha da Área RMD; a sessão fica guardada neste aparelho
+   e é a mesma do RMD Empresas (mesmo endereço). Depois de entrar, avisa a tela das fábricas ("rmd-login"). */
+(function () {
+  "use strict";
+  var CFG = window.RMD_EMPRESAS_CFG || {};
+  var URL_B = String(CFG.SUPABASE_URL || "").replace(/\/$/, ""), CHAVE = CFG.CHAVE_PUBLICA || "";
+  var CHAVE_SESSAO = "rmdempresas_sessao";
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ler(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function gravar(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function avisar() { document.dispatchEvent(new Event("rmd-login")); }
+  function desenhar(msg) {
+    var s = ler(CHAVE_SESSAO), el = $("#entrada");
+    if (s) { el.innerHTML = '<p class="nota" style="margin:0">Entrado como <b>' + esc(s.email || "desenvolvedor") + '</b> · <button class="bt-link" type="button" id="btSair">Sair</button></p>'; return; }
+    el.innerHTML = '<div class="cx-login"><h3 id="tEnt">Entrar como administrador</h3>' +
+      '<p class="sub">Use o mesmo e-mail e senha da Área RMD do Pede Sul. Depois disso o app fica entrado neste aparelho.</p>' +
+      '<form id="fLogin" class="login" autocomplete="on"><label>E-mail<input id="lEmail" type="email" autocomplete="username" required value="' + esc(ler("rmdempresas_email") || "") + '"></label>' +
+      '<label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label>' +
+      '<button class="bt forte" type="submit" id="btEntrar">Entrar</button><p class="erro" id="lErro" role="alert">' + esc(msg || "") + '</p></form></div>';
+  }
+  document.addEventListener("submit", async function (ev) {
+    if (ev.target.id !== "fLogin") return;
+    ev.preventDefault();
+    var b = $("#btEntrar"), er = $("#lErro"), email = $("#lEmail").value.trim().toLowerCase();
+    b.disabled = true; b.textContent = "Entrando…"; er.textContent = "";
+    try {
+      var r;
+      try { r = await fetch(URL_B + "/auth/v1/token?grant_type=password", { method: "POST", headers: { apikey: CHAVE, "Content-Type": "application/json", Authorization: "Bearer " + CHAVE }, body: JSON.stringify({ email: email, password: $("#lSenha").value }) }); }
+      catch (e) { throw new Error("Sem conexão com o servidor. Verifique a internet."); }
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok) { var m = j.error_description || j.msg || j.message || "Falha na entrada."; throw new Error(/invalid login|invalid_grant|credentials/i.test(m) ? "E-mail ou senha incorretos." : m); }
+      gravar(CHAVE_SESSAO, { access_token: j.access_token, refresh_token: j.refresh_token, expira_em: Date.now() + (j.expires_in || 3600) * 1000, email: j.user && j.user.email });
+      gravar("rmdempresas_email", email);
+      desenhar(); avisar();
+    } catch (e) { er.textContent = e.message; b.disabled = false; b.textContent = "Entrar"; }
+  });
+  document.addEventListener("click", function (ev) {
+    if (ev.target.id === "btSair") { gravar(CHAVE_SESSAO, null); desenhar(); avisar(); }
+  });
+  /* a tela das fábricas avisa quando a entrada venceu: volta para o quadro de entrada */
+  document.addEventListener("rmd-sem-login", function () { desenhar("Sua entrada venceu. Entre de novo."); });
+  desenhar();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {});
+})();
+</script>
+<script src="../rede-vidro-admin.js"></script>
+</body>
+</html>

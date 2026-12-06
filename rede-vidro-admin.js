@@ -2,7 +2,9 @@
    e fornecedores de alumínio, dar teste grátis, liberar quem pagou e bloquear. A fábrica entra no portal com o
    código e a senha; o vidraceiro usa o Rede Vidro de dentro do Orça-Vidros (avisos, pedidos e chat).
    Usa a mesma entrada do RMD Empresas. Funções do banco (só conta RMD): rede_empresa_criar, rede_empresas_rmd,
-   rede_empresa_mudar e rede_empresa_senha_inicial. */
+   rede_empresa_mudar e rede_empresa_senha_inicial.
+   06/12/2026: também usado pela área separada rede-vidro-admin/ (app próprio no celular). Depois de entrar ou sair,
+   o RMD Empresas avisa com o evento "rmd-login" (antes a lista só aparecia 2 minutos depois). */
 (function () {
   "use strict";
   var PORTAL = "https://rmd-estudo.github.io/estudo-estatistico/rede-vidro/";
@@ -37,7 +39,7 @@
   async function carregar() {
     if (!logado()) { st.lista = null; desenhar(); return; }
     try { st.lista = await rpc("rede_empresas_rmd", {}); st.erro = null; }
-    catch (e) { st.erro = e.codigo === "SEM_LOGIN" ? null : (/Could not find|PGRST202/i.test(e.message) ? "O cadastro das fábricas ainda não está no banco da nuvem." : e.message); st.lista = null; }
+    catch (e) { if (e.codigo === "SEM_LOGIN") document.dispatchEvent(new Event("rmd-sem-login")); st.erro = e.codigo === "SEM_LOGIN" ? null : (/Could not find|PGRST202/i.test(e.message) ? "O cadastro das fábricas ainda não está no banco da nuvem." : e.message); st.lista = null; }
     desenhar();
   }
   function cartao(f) {
@@ -59,7 +61,7 @@
   }
   function desenhar() {
     var el = $("#redeVidro"); if (!el) return;
-    if (!logado()) { el.innerHTML = '<p class="sub">Entre no relatório de acessos (logo acima) para cadastrar e liberar as fábricas.</p>'; return; }
+    if (!logado()) { el.innerHTML = '<p class="sub">Entre com o e-mail e a senha da Área RMD (no quadro de entrada desta tela) para cadastrar e liberar as fábricas.</p>'; return; }
     var h = '<form id="fRede" class="lic-form-novo">' +
       '<div class="lic-linha"><label>Nome da empresa<input id="rvNome" required maxlength="80" placeholder="Ex.: Têmpera Sergipe"></label>' +
       '<label>Tipo<select id="rvTipo">' + Object.keys(TIPOS).map(function (k) { return '<option value="' + k + '">' + esc(TIPOS[k]) + '</option>'; }).join("") + '</select></label></div>' +
