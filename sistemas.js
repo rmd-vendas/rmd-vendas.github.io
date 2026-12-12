@@ -106,7 +106,8 @@ window.RMD_SISTEMAS = [
     cor: "#0ea5c6", sigla: "OV",
     mensagem: "Conheça o RMD Orça-Vidros: orçamento de vidros com desenho de cada peça, no celular e no computador. Teste grátis por 7 dias.",
     videos: [
-      { titulo: "Orça-Vidros: apresentação para vidraceiros", arquivo: "orcavidros_apresentacao.mp4", deitado: "orcavidros_apresentacao_deitado.mp4", min: "1:32" }
+      { titulo: "Orça-Vidros: apresentação para vidraceiros", arquivo: "orcavidros_apresentacao.mp4", deitado: "orcavidros_apresentacao_deitado.mp4", min: "1:32" },
+      { titulo: "Orça-Vidros: a loja e a equipe conectadas", arquivo: "orcavidros_loja_e_equipe.mp4", deitado: "orcavidros_loja_e_equipe_deitado.mp4", min: "1:36" }
     ]
   },
   {
