@@ -51,6 +51,7 @@
       '<div class="lic-info">' + esc(TIPOS[f.tipo] || f.tipo) + (f.cidade ? ' · ' + esc(f.cidade) + (f.uf ? '–' + esc(f.uf) : '') : '') + ' · código <b>' + esc(f.codigo) + '</b>' + (f.fone ? ' · ' + esc(f.fone) : '') + '</div>' +
       '<div class="lic-info">' + esc(prazo) + (f.motivo ? ' · ' + esc(f.motivo) : '') + (f.senha_inicial ? ' · 🔒 ainda com a senha inicial (<b>' + SENHA_INICIAL + '</b>)' : '') + '</div>' +
       '<div class="lic-info">' + uso + '</div>' +
+      '<div class="lic-info">👥 Equipe: <b>' + (f.usados || 0) + ' de ' + (f.acessos == null ? 3 : f.acessos) + '</b> pessoa(s) liberada(s) além do responsável</div>' +
       '<div class="lic-info">📋 ' + f.pedidos + ' pedido(s), ' + f.pedidos_mes + ' nos últimos 30 dias · 📣 ' + f.avisos + ' aviso(s) no ar, ' + f.vistos + ' visualizações · 💬 ' + f.conversas + ' conversa(s)</div>' +
       '<div class="acoes-rel" style="margin-top:8px">' +
       '<button type="button" class="bt" data-rv="enviar" data-cod="' + esc(f.codigo) + '">📲 Mandar o acesso</button>' +
@@ -58,6 +59,8 @@
       (f.situacao !== "liberado" || (f.ate && new Date(f.ate).getTime() <= Date.now()) ? '<button type="button" class="bt forte" data-rv="liberar" data-cod="' + esc(f.codigo) + '">✅ Liberar (pagou)</button>' : '<button type="button" class="bt" data-rv="liberar" data-cod="' + esc(f.codigo) + '">Mudar o prazo</button>') +
       (f.situacao === "bloqueado" ? '' : '<button type="button" class="bt" data-rv="bloquear" data-cod="' + esc(f.codigo) + '">🚫 Bloquear</button>') +
       '<button type="button" class="bt" data-rv="senha" data-cod="' + esc(f.codigo) + '">🔑 Esqueceu a senha</button>' +
+      '<button type="button" class="bt" data-rv="acessos" data-cod="' + esc(f.codigo) + '">👥 Pessoas: ' + (f.acessos == null ? 3 : f.acessos) + '</button>' +
+      '<button type="button" class="bt" style="border-color:#ef4444;color:#ef4444" data-rv="excluir" data-cod="' + esc(f.codigo) + '">❌ Excluir de vez</button>' +
       '</div></div>';
   }
   function desenhar() {
@@ -104,6 +107,20 @@
       bt.disabled = true;
       try { await rpc("rede_empresa_senha_inicial", { p_codigo: f.codigo }); alert("Pronto: a senha voltou para a inicial: " + SENHA_INICIAL + ". Passe para a empresa por ligação ou mensagem. No próximo acesso o portal pede para trocar."); } catch (e) { alert(e.message); }
       bt.disabled = false; carregar(); return;
+    }
+    if (acao === "acessos") {
+      var q = prompt("Quantas pessoas da equipe da " + f.nome + " podem entrar no portal (atendentes e supervisores, além do responsável)?\nHoje: " + (f.acessos == null ? 3 : f.acessos) + " · em uso: " + (f.usados || 0), String(f.acessos == null ? 3 : f.acessos));
+      if (q === null) return;
+      var nq = parseInt(q, 10); if (!(nq >= 0 && nq <= 200)) { alert("Digite um número de 0 a 200."); return; }
+      if (nq < (f.usados || 0)) alert("A " + f.nome + " tem " + f.usados + " pessoas ativas. Quem já está cadastrado continua; ela só não consegue cadastrar ou reativar mais ninguém até ficar abaixo de " + nq + ".");
+      d = { acessos: nq };
+    }
+    if (acao === "excluir") {
+      if (!confirm("EXCLUIR DE VEZ a " + f.nome + " (código " + f.codigo + ")?\n\nSomem do sistema: o acesso ao portal, a equipe, os avisos, os pedidos de corte e as conversas dessa empresa. Não dá para trazer de volta.\n\nSe é só para parar por um tempo, use 🚫 Bloquear.")) return;
+      if ((f.pedidos || f.conversas || f.logins) && !confirm("Confirma mesmo? A " + f.nome + " já tem " + (f.pedidos || 0) + " pedido(s) e " + (f.conversas || 0) + " conversa(s).")) return;
+      bt.disabled = true;
+      try { await rpc("rede_empresa_excluir", { p_codigo: f.codigo }); } catch (e) { alert(e.message); bt.disabled = false; return; }
+      await carregar(); return;
     }
     if (acao === "mais7") { if (!confirm("Dar mais 7 dias de teste para " + f.nome + "?")) return; d = { situacao: "teste", mais_dias: 7 }; }
     if (acao === "liberar") {

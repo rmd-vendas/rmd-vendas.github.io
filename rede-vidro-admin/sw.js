@@ -1,5 +1,5 @@
 /* RMD Rede Vidro · Administrador: sempre busca a versão nova com internet; sem internet, mostra a cópia guardada. */
-const CACHE = "redevidro-adm-1";
+const CACHE = "redevidro-adm-2";
 const ARQ = ["./", "index.html", "manifest.webmanifest", "icones/icone-192.png", "icones/icone-512.png", "../empresas-config.js", "../prazo-links.js", "../rede-vidro-admin.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ARQ.map((a) => fetch(new Request(a, { cache: "reload" })).then((r) => r.ok && c.put(a, r)).catch(() => {})))));
