@@ -30,7 +30,10 @@
     var prazo = l.situacao === "teste" ? "Seu teste grátis vale até " + dataBr(l.ate) + "." : (l.ate ? "Liberado até " + dataBr(l.ate) + "." : "Liberado.");
     return "Olá" + (nome ? ", " + nome : "") + "! Aqui está o seu acesso ao " + app.nome + " (" + app.para + ").\n\n" + prazo + "\n\n" +
       "Abra pelo link: " + link(l) + "\n\n" +
-      "Para ficar com o ícone no celular: abra no Chrome, toque nos 3 pontinhos ⋮ e em \"Instalar app\".\n\nQualquer dúvida, é só chamar. RMD Tecnologia";
+      "Para ficar com o ícone no celular: abra no Chrome, toque nos 3 pontinhos ⋮ e em \"Instalar app\".\n" +
+      (l.sistema === "orcavidros" ? "No computador: abra o link no Edge ou no Chrome e clique em \"Instalar\" (passo a passo: https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/instalar.html).\n\n" +
+        "Primeiro acesso: o dono da empresa digita o nome dele e depois cadastra a equipe em Ajustes (" + (l.acessos || 1) + (l.acessos > 1 ? " pessoas" : " pessoa") + " no total). Cada pessoa entra com o código " + l.codigo + ", o próprio nome e a senha.\n" : "") +
+      "\nQualquer dúvida, é só chamar. RMD Tecnologia";
   }
   function enviar(l) {
     var txt = mensagem(l), tel = String(l.fone || "").replace(/\D/g, "");
@@ -52,10 +55,12 @@
     return '<div class="lic-card ' + s[0] + '"><div class="lic-top"><b>' + esc(l.cliente || "Cliente sem nome") + '</b><span class="selo ' + s[0] + '">' + s[1] + '</span></div>' +
       '<div class="lic-info">' + esc(app.nome) + ' · código <b>' + esc(l.codigo) + '</b>' + (l.fone ? ' · ' + esc(l.fone) : '') + '</div>' +
       '<div class="lic-info">' + esc(prazo) + (l.motivo ? ' · ' + esc(l.motivo) : '') + '</div><div class="lic-info">' + uso + '</div>' +
+      '<div class="lic-info">👥 <b>' + (l.usados || 0) + ' de ' + (l.acessos || 1) + '</b> acesso(s) em uso' + ((l.equipe || []).length ? ' · ' + esc((l.equipe || []).join(", ")) : ' · ninguém entrou ainda') + '</div>' +
       '<div class="acoes-rel" style="margin-top:8px">' +
       '<button type="button" class="bt" data-lic="enviar" data-cod="' + esc(l.codigo) + '">📲 Mandar o link</button>' +
       (l.situacao === "teste" ? '<button type="button" class="bt" data-lic="mais7" data-cod="' + esc(l.codigo) + '">+7 dias de teste</button>' : '') +
       (l.situacao !== "liberado" || (l.ate && new Date(l.ate).getTime() <= Date.now()) ? '<button type="button" class="bt forte" data-lic="liberar" data-cod="' + esc(l.codigo) + '">✅ Liberar (pagou)</button>' : '<button type="button" class="bt" data-lic="liberar" data-cod="' + esc(l.codigo) + '">Mudar o prazo</button>') +
+      '<button type="button" class="bt" data-lic="acessos" data-cod="' + esc(l.codigo) + '">👥 Acessos (' + (l.acessos || 1) + ')</button>' +
       (l.situacao === "bloqueado" ? '' : '<button type="button" class="bt" data-lic="bloquear" data-cod="' + esc(l.codigo) + '">🚫 Bloquear</button>') +
       '</div></div>';
   }
@@ -66,7 +71,7 @@
     var h = '<form id="fLic" class="lic-form-novo">' +
       '<div class="lic-linha"><label>Aplicativo<select id="licApp">' + opts + '</select></label><label>Cliente<input id="licCliente" required maxlength="80" placeholder="Nome da vidraçaria ou do vidraceiro"></label></div>' +
       '<div class="lic-linha"><label>WhatsApp do cliente<input id="licFone" inputmode="tel" maxlength="20" placeholder="(79) 99999-9999"></label>' +
-      '<label>Acesso<select id="licTipo"><option value="teste:7" selected>Teste grátis · 7 dias</option><option value="teste:3">Teste grátis · 3 dias</option><option value="teste:15">Teste grátis · 15 dias</option><option value="teste:30">Teste grátis · 30 dias</option>' +
+      '<label>Pessoas (acessos)<input id="licAcessos" type="number" min="1" max="500" value="1" inputmode="numeric"></label><label>Acesso<select id="licTipo"><option value="teste:7" selected>Teste grátis · 7 dias</option><option value="teste:3">Teste grátis · 3 dias</option><option value="teste:15">Teste grátis · 15 dias</option><option value="teste:30">Teste grátis · 30 dias</option>' +
       '<option value="liberado:31">Liberado (pagou) · 1 mês</option><option value="liberado:366">Liberado (pagou) · 1 ano</option><option value="liberado:">Liberado sem prazo (comprou)</option></select></label></div>' +
       '<button class="bt forte" type="submit">➕ Criar o acesso e mandar pelo WhatsApp</button><p class="erro" id="licErro" role="alert"></p></form>';
     if (st.erro) h += '<div class="resumo ruim">' + esc(st.erro) + '</div>';
@@ -87,7 +92,9 @@
     var tp = $("#licTipo").value.split(":");
     try {
       var r = await rpc("rmd_licenca_criar", { p_sistema: $("#licApp").value, p_cliente: $("#licCliente").value, p_fone: $("#licFone").value, p_dias: tp[1] ? Number(tp[1]) : null, p_situacao: tp[0] });
-      var l = { codigo: r.codigo, sistema: $("#licApp").value, cliente: $("#licCliente").value.trim(), fone: $("#licFone").value, situacao: r.situacao, ate: r.ate };
+      var nAc = Math.max(1, Math.min(500, parseInt($("#licAcessos").value, 10) || 1));
+      if (nAc > 1) await rpc("rmd_licenca_mudar", { p_codigo: r.codigo, d: { acessos: nAc } });
+      var l = { codigo: r.codigo, sistema: $("#licApp").value, cliente: $("#licCliente").value.trim(), fone: $("#licFone").value, situacao: r.situacao, ate: r.ate, acessos: nAc };
       enviar(l);
       await carregar();
     } catch (e) { er.textContent = e.message; b.disabled = false; }
@@ -102,6 +109,13 @@
       var esc1 = prompt("Liberar " + (l.cliente || "este cliente") + " por quanto tempo?\n1 = 1 mês\n2 = 1 ano\n3 = sem prazo (comprou)", "1");
       if (esc1 === null) return;
       d = { situacao: "liberado", dias: esc1.trim() === "3" ? null : (esc1.trim() === "2" ? 366 : 31) };
+    }
+    if (acao === "acessos") {
+      var q = prompt("Quantas pessoas da empresa " + (l.cliente || "") + " podem usar o " + (APPS[l.sistema] || APPS.orcavidros).nome + "?\n(celulares e computadores, cada pessoa com o próprio nome)\nHoje: " + (l.acessos || 1) + " · em uso: " + (l.usados || 0), String(l.acessos || 1));
+      if (q === null) return;
+      var nq = parseInt(q, 10); if (!(nq >= 1 && nq <= 500)) { alert("Digite um número de 1 a 500."); return; }
+      if (nq < (l.usados || 0) && !confirm("A empresa tem " + l.usados + " pessoas ativas. Com " + nq + ", as últimas cadastradas ficam sem entrar até o dono desativar alguém. Confirmar?")) return;
+      d = { acessos: nq };
     }
     if (acao === "bloquear") {
       var m = prompt("Bloquear " + (l.cliente || "este cliente") + "? O aplicativo para de abrir até você liberar (os orçamentos dele continuam guardados no aparelho). Motivo (aparece para ele):", "Pagamento em aberto");
