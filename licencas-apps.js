@@ -32,7 +32,7 @@
       "Abra pelo link: " + link(l) + "\n\n" +
       "Para ficar com o ícone no celular: abra no Chrome, toque nos 3 pontinhos ⋮ e em \"Instalar app\".\n" +
       (l.sistema === "orcavidros" ? "No computador: abra o link no Edge ou no Chrome e clique em \"Instalar\" (passo a passo, já com o seu código: https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/instalar.html?lic=" + l.codigo + ").\n\n" +
-        "Primeiro acesso: o dono da empresa digita o nome dele e depois cadastra a equipe em Ajustes (" + (l.acessos || 1) + (l.acessos > 1 ? " pessoas" : " pessoa") + " no total). Cada pessoa entra com o código " + l.codigo + ", o próprio nome e a senha.\n" : "") +
+        "Ao abrir o link, escolha 💻 computador ou 📱 celular. Liberado para " + (l.acessos || 1) + (l.acessos > 1 ? " aparelhos" : " aparelho") + " (cada celular ou computador conta 1). No primeiro acesso o dono digita o nome dele e depois cadastra a equipe em Ajustes.\n" : "") +
       "\nQualquer dúvida, é só chamar. RMD Tecnologia";
   }
   function enviar(l) {
@@ -73,7 +73,7 @@
     var botoes = {
       decidir: bt("liberar", l, "✅ Pagou: liberar", "forte") + (l.situacao === "teste" ? bt("mais7", l, "➕ Mais 7 dias de teste") : "") + bt("cobrar", l, "💬 Cobrar no WhatsApp") + bt("arquivar", l, "🗑️ Não vai ficar: tirar do sistema", "perigo") + bt("excluir", l, "❌ Excluir de vez", "perigo"),
       teste: bt("liberar", l, "✅ Pagou: liberar", "forte") + bt("mais7", l, "➕ Mais 7 dias") + bt("enviar", l, "📲 Mandar o link de novo") + bt("arquivar", l, "🗑️ Tirar do sistema", "perigo") + bt("excluir", l, "❌ Excluir de vez", "perigo"),
-      lib: bt("enviar", l, "📲 Mandar o link") + bt("acessos", l, "👥 Pessoas: " + (l.acessos || 1)) + bt("liberar", l, "📅 Mudar o prazo") + bt("bloquear", l, "🚫 Bloquear (não pagou)") + bt("excluir", l, "❌ Excluir de vez", "perigo"),
+      lib: bt("enviar", l, "📲 Mandar o link") + bt("acessos", l, "📱 Acessos: " + (l.acessos || 1)) + ((l.aparelhos || 0) ? bt("zerarap", l, "🔄 Liberar os aparelhos") : "") + bt("liberar", l, "📅 Mudar o prazo") + bt("bloquear", l, "🚫 Bloquear (não pagou)") + bt("excluir", l, "❌ Excluir de vez", "perigo"),
       bloq: bt("liberar", l, "✅ Desbloquear (pagou)", "forte") + bt("arquivar", l, "🗑️ Tirar do sistema", "perigo") + bt("excluir", l, "❌ Excluir de vez", "perigo"),
       arquivo: bt("voltar", l, "↩️ Trazer de volta") + bt("excluir", l, "❌ Excluir de vez", "perigo")
     }[g];
@@ -81,7 +81,7 @@
       '<div class="lic-top"><b>' + esc(l.cliente || "Cliente sem nome") + '</b><span class="selo">' + esc(app.nome) + '</span></div>' +
       '<div class="lic-info" style="font-size:15px;margin:6px 0">' + frase(l) + '</div>' +
       (l.origem === "auto" ? '<div class="lic-info">🆕 Pediu o teste sozinho pelo aplicativo em ' + dataHora(l.criado_em) + '</div>' : '') +
-      '<div class="lic-info">' + (l.fone ? '📞 ' + esc(l.fone) + ' · ' : '') + '📱 ' + uso + ' · 👥 ' + (l.usados || 0) + ' de ' + (l.acessos || 1) + ' pessoa(s)' + ((l.equipe || []).length ? ' (' + esc(l.equipe.join(", ")) + ')' : '') + '</div>' +
+      '<div class="lic-info">' + (l.fone ? '📞 ' + esc(l.fone) + ' · ' : '') + '📱 ' + uso + '</div><div class="lic-info">📱 <b>' + (l.aparelhos || 0) + ' de ' + (l.acessos || 1) + '</b> aparelho(s) em uso (cada celular ou computador conta 1)' + ((l.equipe || []).length ? ' · 👥 ' + esc(l.equipe.join(", ")) : '') + '</div>' +
       '<div class="lic-info" style="opacity:.75">Código ' + esc(l.codigo) + '</div>' +
       '<div class="acoes-rel lic-acoes" style="margin-top:10px">' + botoes + '</div></div>';
   }
@@ -115,7 +115,7 @@
     h += '<details class="lic-grupo"><summary><b>➕ Criar um acesso e mandar para um cliente</b></summary><form id="fLic" class="lic-form-novo" style="margin-top:10px">' +
       '<div class="lic-linha"><label>Aplicativo<select id="licApp">' + opts + '</select></label><label>Cliente<input id="licCliente" list="licNomes" required maxlength="80" autocomplete="off" placeholder="Toque para ver os nomes já cadastrados"></label></div>' +
       '<div class="lic-linha"><label>WhatsApp do cliente<input id="licFone" inputmode="tel" maxlength="20" placeholder="(79) 99999-9999"></label>' +
-      '<label>Pessoas (acessos)<input id="licAcessos" type="number" min="1" max="500" value="1" inputmode="numeric"></label><label>Acesso<select id="licTipo"><option value="teste:7" selected>Teste grátis · 7 dias</option><option value="teste:3">Teste grátis · 3 dias</option><option value="teste:15">Teste grátis · 15 dias</option><option value="teste:30">Teste grátis · 30 dias</option>' +
+      '<label>Aparelhos (acessos)<input id="licAcessos" type="number" min="1" max="500" value="1" inputmode="numeric"></label><label>Acesso<select id="licTipo"><option value="teste:7" selected>Teste grátis · 7 dias</option><option value="teste:3">Teste grátis · 3 dias</option><option value="teste:15">Teste grátis · 15 dias</option><option value="teste:30">Teste grátis · 30 dias</option>' +
       '<option value="liberado:31">Liberado (pagou) · 1 mês</option><option value="liberado:366">Liberado (pagou) · 1 ano</option><option value="liberado:">Liberado sem prazo (comprou)</option></select></label></div>' +
       '<div id="licJa"></div><button class="bt forte" type="submit">➕ Criar o acesso e mandar pelo WhatsApp</button><p class="erro" id="licErro" role="alert"></p></form>' +
       '<p class="sub">Também dá para o cliente pedir o teste sozinho: ele abre o aplicativo, toca em "Começar o teste grátis" e aparece aqui em "Testando grátis".</p></details>';
@@ -186,6 +186,12 @@
       d = { arquivado: true };
     }
     if (acao === "voltar") { d = { arquivado: false }; }
+    if (acao === "zerarap") {
+      if (!confirm("Liberar os aparelhos de " + (l.cliente || "este cliente") + "?\n\nTodos os celulares e computadores saem da conta e precisam entrar de novo com nome e senha. Use quando ele trocou ou perdeu o aparelho. Os orçamentos continuam guardados.")) return;
+      bt.disabled = true;
+      try { await rpc("rmd_licenca_aparelhos_zerar", { p_codigo: l.codigo }); } catch (e) { alert(e.message); bt.disabled = false; return; }
+      await carregar(); return;
+    }
     if (acao === "excluir") {
       var uso1 = (l.usados || 0) > 0 || (l.usos || 0) > 0;
       if (!confirm("EXCLUIR DE VEZ " + (l.cliente || "este cliente") + " (código " + l.codigo + ")?\n\nO acesso some do sistema e não dá para trazer de volta." + (uso1 ? "\n\nAtenção: esse cliente já usou o aplicativo. A equipe e os orçamentos dele guardados na nuvem também serão apagados." : "") + "\n\nUse para limpar contas de teste.")) return;
@@ -201,7 +207,7 @@
       d = { situacao: "liberado", dias: esc1.trim() === "3" ? null : (esc1.trim() === "2" ? 366 : 31) };
     }
     if (acao === "acessos") {
-      var q = prompt("Quantas pessoas da empresa " + (l.cliente || "") + " podem usar o " + (APPS[l.sistema] || APPS.orcavidros).nome + "?\n(celulares e computadores, cada pessoa com o próprio nome)\nHoje: " + (l.acessos || 1) + " · em uso: " + (l.usados || 0), String(l.acessos || 1));
+      var q = prompt("Quantos aparelhos a empresa " + (l.cliente || "") + " pode usar no " + (APPS[l.sistema] || APPS.orcavidros).nome + "?\nCada celular ou computador conta como 1 acesso.\nHoje: " + (l.acessos || 1) + " · em uso: " + (l.aparelhos || 0), String(l.acessos || 1));
       if (q === null) return;
       var nq = parseInt(q, 10); if (!(nq >= 1 && nq <= 500)) { alert("Digite um número de 1 a 500."); return; }
       if (nq < (l.usados || 0) && !confirm("A empresa tem " + l.usados + " pessoas ativas. Com " + nq + ", as últimas cadastradas ficam sem entrar até o dono desativar alguém. Confirmar?")) return;
