@@ -113,7 +113,7 @@ window.RMD_SISTEMAS = [
   {
     id: "juridico", nome: "RMD Jurídico", para: "Advogados e escritórios", ramo: "Empresas",
     frase: "Processos com andamentos automáticos, intimações do DJEN, prazos em dias úteis com dupla checagem, peças com IA, controle de horas, relatórios, financeiro e portal do cliente com assinatura. Planos: Solo R$ 129,90 (2 acessos), Escritório R$ 219,90 (5 acessos) e Banca R$ 389,90 (10 acessos) por mês.",
-    url: "https://rmd-estudo.github.io/estudo-estatistico/juridico/instalar.html", demo: "https://rmd-estudo.github.io/estudo-estatistico/juridico/",
+    url: "https://rmd-estudo.github.io/estudo-estatistico/juridico/instalar.html?v=2", demo: "https://rmd-estudo.github.io/estudo-estatistico/juridico/",
     cor: "#5b6cff", sigla: "JU",
     mensagem: "Conheça o RMD Jurídico: processos, intimações, prazos, peças com IA e portal do cliente para o seu escritório, no celular e no computador. Teste grátis por 7 dias.",
     videos: [
