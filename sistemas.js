@@ -116,7 +116,9 @@ window.RMD_SISTEMAS = [
     url: "https://rmd-estudo.github.io/estudo-estatistico/juridico/instalar.html", demo: "https://rmd-estudo.github.io/estudo-estatistico/juridico/",
     cor: "#5b6cff", sigla: "JU",
     mensagem: "Conheça o RMD Jurídico: processos, intimações, prazos, peças com IA e portal do cliente para o seu escritório, no celular e no computador. Teste grátis por 7 dias.",
-    videos: []
+    videos: [
+      { titulo: "RMD Jurídico: apresentação para advogados", arquivo: "juridico_apresentacao.mp4", deitado: "juridico_apresentacao_deitado.mp4", min: "1:55" }
+    ]
   },
   {
     id: "redevidro", nome: "RMD Rede Vidro", para: "Têmperas e distribuidoras", ramo: "Obras e casa",
