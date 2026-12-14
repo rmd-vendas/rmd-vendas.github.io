@@ -8,7 +8,8 @@
 (function () {
   "use strict";
   var APPS = {
-    orcavidros: { nome: "RMD Orça-Vidros", url: "https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/", para: "orçamento de vidros com desenho de cada peça" }
+    orcavidros: { nome: "RMD Orça-Vidros", url: "https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/", para: "orçamento de vidros com desenho de cada peça", instalar: "https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/instalar.html" },
+    juridico: { nome: "RMD Jurídico", url: "https://rmd-estudo.github.io/estudo-estatistico/juridico/", para: "gestão do escritório de advocacia: processos, intimações, prazos, peças com IA e portal do cliente", instalar: "https://rmd-estudo.github.io/estudo-estatistico/juridico/instalar.html" }
   };
   var st = { lista: null, erro: null };
   function $(s) { return document.querySelector(s); }
@@ -31,7 +32,7 @@
     return "Olá" + (nome ? ", " + nome : "") + "! Aqui está o seu acesso ao " + app.nome + " (" + app.para + ").\n\n" + prazo + "\n\n" +
       "Abra pelo link: " + link(l) + "\n\n" +
       "Para ficar com o ícone no celular: abra no Chrome, toque nos 3 pontinhos ⋮ e em \"Instalar app\".\n" +
-      (l.sistema === "orcavidros" ? "No computador: abra o link no Edge ou no Chrome e clique em \"Instalar\" (passo a passo, já com o seu código: https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/instalar.html?lic=" + l.codigo + ").\n\n" +
+      (app.instalar ? "No computador: abra o link no Edge ou no Chrome e clique em \"Instalar\" (passo a passo, já com o seu código: " + app.instalar + "?lic=" + l.codigo + ").\n\n" +
         "Ao abrir o link, escolha 💻 computador ou 📱 celular. Liberado para " + (l.acessos || 1) + (l.acessos > 1 ? " aparelhos" : " aparelho") + " (cada celular ou computador conta 1). No primeiro acesso o dono digita o nome dele e depois cadastra a equipe em Ajustes.\n" : "") +
       "\nQualquer dúvida, é só chamar. RMD Tecnologia";
   }

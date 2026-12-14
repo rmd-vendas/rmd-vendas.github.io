@@ -111,6 +111,14 @@ window.RMD_SISTEMAS = [
     ]
   },
   {
+    id: "juridico", nome: "RMD Jurídico", para: "Advogados e escritórios", ramo: "Empresas",
+    frase: "Processos com andamentos automáticos do DataJud, intimações do DJEN, prazos em dias úteis com dupla checagem, peças com IA, cálculos, financeiro e portal do cliente. A partir de R$ 79,90 por mês.",
+    url: "https://rmd-estudo.github.io/estudo-estatistico/juridico/instalar.html", demo: "https://rmd-estudo.github.io/estudo-estatistico/juridico/",
+    cor: "#5b6cff", sigla: "JU",
+    mensagem: "Conheça o RMD Jurídico: processos, intimações, prazos, peças com IA e portal do cliente para o seu escritório, no celular e no computador. Teste grátis por 7 dias.",
+    videos: []
+  },
+  {
     id: "redevidro", nome: "RMD Rede Vidro", para: "Têmperas e distribuidoras", ramo: "Obras e casa",
     frase: "Portal das têmperas, distribuidoras e fornecedores de alumínio: avisos na tela dos vidraceiros, pedidos de corte e atendimento com equipe. A partir de R$ 129,90 por mês.",
     url: "https://rmd-vendas.github.io/p/redevidro.html", pagina: "p/redevidro.html",
