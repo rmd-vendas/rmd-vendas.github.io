@@ -9,7 +9,7 @@
   "use strict";
   var APPS = {
     orcavidros: { nome: "RMD Orça-Vidros", url: "https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/", para: "orçamento de vidros com desenho de cada peça", instalar: "https://rmd-estudo.github.io/estudo-estatistico/orca-vidros/instalar.html" },
-    juridico: { nome: "RMD Jurídico", url: "https://rmd-estudo.github.io/estudo-estatistico/juridico/", para: "gestão do escritório de advocacia: processos, intimações, prazos, peças com IA e portal do cliente", instalar: "https://rmd-estudo.github.io/estudo-estatistico/juridico/instalar.html" }
+    juridico: { nome: "RMD Jurídico", url: "https://rmd-estudo.github.io/estudo-estatistico/juridico/", para: "gestão do escritório de advocacia: processos, intimações, prazos, peças com IA e portal do cliente", planos: "Planos do RMD Jurídico: Solo R$ 129,90/mês (até 2 aparelhos), Escritório R$ 219,90/mês (até 5) e Banca R$ 389,90/mês (até 10).", instalar: "https://rmd-estudo.github.io/estudo-estatistico/juridico/instalar.html" }
   };
   var st = { lista: null, erro: null };
   function $(s) { return document.querySelector(s); }
@@ -34,6 +34,7 @@
       "Para ficar com o ícone no celular: abra no Chrome, toque nos 3 pontinhos ⋮ e em \"Instalar app\".\n" +
       (app.instalar ? "No computador: abra o link no Edge ou no Chrome e clique em \"Instalar\" (passo a passo, já com o seu código: " + app.instalar + "?lic=" + l.codigo + ").\n\n" +
         "Ao abrir o link, escolha 💻 computador ou 📱 celular. Liberado para " + (l.acessos || 1) + (l.acessos > 1 ? " aparelhos" : " aparelho") + " (cada celular ou computador conta 1). No primeiro acesso o dono digita o nome dele e depois cadastra a equipe em Ajustes.\n" : "") +
+      (app.planos && l.situacao === "teste" ? "\n" + app.planos + "\n" : "") +
       "\nQualquer dúvida, é só chamar. RMD Tecnologia";
   }
   function enviar(l) {
