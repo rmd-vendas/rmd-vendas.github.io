@@ -117,7 +117,8 @@ window.RMD_SISTEMAS = [
     cor: "#5b6cff", sigla: "JU",
     mensagem: "Conheça o RMD Jurídico: processos, intimações, prazos, peças com IA e portal do cliente para o seu escritório, no celular e no computador. Teste grátis por 7 dias.",
     videos: [
-      { titulo: "RMD Jurídico: apresentação para advogados", arquivo: "juridico_apresentacao.mp4", deitado: "juridico_apresentacao_deitado.mp4", min: "1:55" }
+      { titulo: "RMD Jurídico: apresentação (celular, em pé)", arquivo: "juridico_apresentacao.mp4", min: "1:55" },
+      { titulo: "RMD Jurídico: apresentação (computador, deitado)", arquivo: "juridico_apresentacao_deitado.mp4", soDeitado: true, min: "1:55" }
     ]
   },
   {
